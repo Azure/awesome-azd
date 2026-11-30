@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-25T03:41:23.822Z",
+  "generatedAt": "2026-11-30T00:15:57.766Z",
   "repositories": {
     "arize-ai/phoenix-on-azure": {
       "stars": 34
@@ -42,7 +42,7 @@
       "stars": 18
     },
     "azure-samples/azd-aistudio-starter": {
-      "stars": 34
+      "stars": 35
     },
     "azure-samples/azd-deployment-environments": {
       "stars": 10
@@ -69,7 +69,7 @@
       "stars": 6
     },
     "azure-samples/azure-ai-travel-agents": {
-      "stars": 484
+      "stars": 485
     },
     "azure-samples/azure-appconfig-aks": {
       "stars": 2
@@ -108,10 +108,10 @@
       "stars": 3
     },
     "azure-samples/azure-search-openai-demo": {
-      "stars": 7811
+      "stars": 7813
     },
     "azure-samples/azure-search-openai-demo-csharp": {
-      "stars": 846
+      "stars": 845
     },
     "azure-samples/azure-search-openai-demo-java": {
       "stars": 128
@@ -285,7 +285,7 @@
       "stars": 0
     },
     "azure-samples/get-started-with-ai-agents": {
-      "stars": 387
+      "stars": 389
     },
     "azure-samples/get-started-with-ai-chat": {
       "stars": 286
@@ -294,10 +294,10 @@
       "stars": 33
     },
     "azure-samples/healthcare-agent-orchestrator": {
-      "stars": 217
+      "stars": 216
     },
     "azure-samples/hello-azd": {
-      "stars": 11
+      "stars": 12
     },
     "azure-samples/hosted-skills-expense-processor": {
       "stars": 3
@@ -345,7 +345,7 @@
       "stars": 254
     },
     "azure-samples/openai-chat-vision-quickstart": {
-      "stars": 224
+      "stars": 225
     },
     "azure-samples/openai-secure-ui-js": {
       "stars": 20
@@ -366,7 +366,7 @@
       "stars": 5
     },
     "azure-samples/rag-postgres-openai-python": {
-      "stars": 512
+      "stars": 513
     },
     "azure-samples/remote-mcp-apim-functions-python": {
       "stars": 130
@@ -384,7 +384,7 @@
       "stars": 125
     },
     "azure-samples/remote-mcp-functions-typescript": {
-      "stars": 59
+      "stars": 60
     },
     "azure-samples/semantic-kernel-customer-assistant-demo-java": {
       "stars": 3
@@ -405,7 +405,7 @@
       "stars": 114
     },
     "azure-samples/sovereign-chat-experience-starter": {
-      "stars": 16
+      "stars": 17
     },
     "azure-samples/spring-petclinic-java-mysql": {
       "stars": 3
@@ -423,7 +423,7 @@
       "stars": 5
     },
     "azure-samples/video-agents-foundry-solution": {
-      "stars": 10
+      "stars": 11
     },
     "azure-samples/vite-chat-interface": {
       "stars": 6
@@ -654,13 +654,13 @@
       "stars": 50
     },
     "microsoft/microsoft-iq-solution-accelerator": {
-      "stars": 104
+      "stars": 105
     },
     "microsoft/modernize-your-code-solution-accelerator": {
       "stars": 142
     },
     "microsoft/multi-agent-custom-automation-engine-solution-accelerator": {
-      "stars": 899
+      "stars": 901
     },
     "microsoft/prior-authorization-multi-agent-solution-accelerator": {
       "stars": 21
@@ -684,7 +684,7 @@
       "stars": 3
     },
     "mohitmohan-innovator/sahaya": {
-      "stars": 0
+      "stars": 1
     },
     "neondatabase/azure-tenant-ai-chat": {
       "stars": 14

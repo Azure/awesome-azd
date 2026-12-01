@@ -21,13 +21,13 @@ describe('minimatch upgrade compatibility', () => {
         );
     });
 
-    test('bounds globstar-parent preprocessing at optimization level two', () => {
-        const matcher = new Minimatch('**/../a/b/'.repeat(8) + '*.ts', {
-            optimizationLevel: 2,
-            braceExpandMax: 16,
-        });
-        expect(matcher.globParts.length).toBeGreaterThan(0);
-        expect(matcher.globParts.length).toBeLessThanOrEqual(16);
+    test('rejects excessive globstar-parent preprocessing at optimization level two', () => {
+        expect(
+            () => new Minimatch('**/../a/b/'.repeat(8) + '*.ts', {
+                optimizationLevel: 2,
+                braceExpandMax: 16,
+            })
+        ).toThrow(RangeError);
     });
 
     test('glob matches wildcard and brace patterns synchronously', () => {

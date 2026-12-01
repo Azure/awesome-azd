@@ -10,13 +10,24 @@ const normalizePaths = (files: string[]) =>
     files.map((file) => file.split(path.sep).join('/'));
 
 describe('minimatch upgrade compatibility', () => {
-    test('bounds globstar-parent preprocessing at optimization level two', () => {
-        const matcher = new Minimatch('**/../a/b/'.repeat(8) + '*.ts', {
-            optimizationLevel: 2,
-            braceExpandMax: 16,
-        });
-        expect(matcher.globParts.length).toBeGreaterThan(0);
-        expect(matcher.globParts.length).toBeLessThanOrEqual(16);
+    test('rejects amplified ignore patterns at the pattern expansion limit', () => {
+        const pattern = Array.from(
+            { length: 14 },
+            (_, i) => `**/../x${i}/y${i}`
+        ).join('/');
+
+        expect(() => globSync('*', { ...options, ignore: [pattern] })).toThrow(
+            /optimizationLevel 2: too many patterns/
+        );
+    });
+
+    test('rejects excessive globstar-parent preprocessing at optimization level two', () => {
+        expect(
+            () => new Minimatch('**/../a/b/'.repeat(8) + '*.ts', {
+                optimizationLevel: 2,
+                braceExpandMax: 16,
+            })
+        ).toThrow(RangeError);
     });
 
     test('glob matches wildcard and brace patterns synchronously', () => {

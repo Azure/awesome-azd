@@ -19,6 +19,7 @@ import { catalogTemplates } from "../src/catalog/catalogData";
 import {
   catalogFacets,
   clearCatalogState,
+  getFacetLabel,
   getFacetOptions,
   getMatchingCatalogTemplates,
   parseCatalogState,
@@ -848,18 +849,25 @@ describe("unified catalog query", () => {
     expect(serializeCatalogState(state)).toBe("type=ai");
   });
 
-  test("lists Microsoft before Community in the authorship filter", () => {
-    const authorshipFacet = catalogFacets.find(
-      (facet) => facet.key === "authorship",
-    );
-    if (!authorshipFacet) {
-      throw new Error("Expected the authorship facet.");
-    }
+  test("sorts every facet alphabetically by its visible label", () => {
+    for (const facet of catalogFacets) {
+      const options = getFacetOptions(catalogTemplates, facet);
+      const labels = options.map((value) => getFacetLabel(facet, value));
 
-    expect(getFacetOptions(catalogTemplates, authorshipFacet)).toEqual([
-      "Microsoft",
-      "Community",
-    ]);
+      expect(labels).toEqual(
+        [...labels].sort((left, right) => left.localeCompare(right)),
+      );
+    }
+  });
+
+  test("uses Azure Deployment Environments instead of a Dev Center tag", () => {
+    expect(catalogTags.ade.label).toBe("Azure Deployment Environments");
+    expect(catalogTags).not.toHaveProperty("devcenter");
+    expect(
+      catalogTemplates.some((template) =>
+        template.legacyTags.includes("devcenter"),
+      ),
+    ).toBe(false);
   });
 
   test("counts facet values in one pass while ignoring that facet", () => {

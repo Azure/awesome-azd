@@ -179,13 +179,16 @@ export function getFacetOptions(
   records: readonly CatalogListingTemplate[],
   facet: CatalogFacet,
 ): string[] {
-  return facet.values
+  const values = facet.values
     ? [...facet.values]
     : [
         ...new Set(
           records.flatMap((template) => getValues(template, facet.key)),
         ),
-      ].sort((left, right) => left.localeCompare(right));
+      ];
+  return values.sort((left, right) =>
+    getFacetLabel(facet, left).localeCompare(getFacetLabel(facet, right)),
+  );
 }
 
 export function parseCatalogState(

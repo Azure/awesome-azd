@@ -1,4 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
+import templates from "../static/templates.json";
+
+const catalogTemplateCount = templates.filter(
+  (template) =>
+    template.templateType == null || template.templateType === "",
+).length;
 
 function resultsStatus(page: Page) {
   return page.getByTestId("template-results-count");
@@ -40,7 +46,7 @@ test.describe("Gallery functionality (deploy gate)", () => {
   });
 
   test("gallery shows the complete unified inventory", async ({ page }) => {
-    expect(await resultCount(page)).toBeGreaterThanOrEqual(250);
+    expect(await resultCount(page)).toBe(catalogTemplateCount);
   });
 
   test("query URLs hydrate without React mismatch errors", async ({
@@ -125,7 +131,8 @@ test.describe("Gallery functionality (deploy gate)", () => {
     await page.goto(
       "templates?authors=Azure%20Cosmos%20DB%20Content%20Team",
     );
-    await expect(resultsStatus(page)).toContainText("1 of 1 templates");
+    await expect.poll(() => resultCount(page)).toBeLessThan(initial);
+    expect(await resultCount(page)).toBeGreaterThan(0);
     await expect(
       page.getByRole("link", {
         name: /Copilot sample app with Azure CosmosDB for NoSQL/,

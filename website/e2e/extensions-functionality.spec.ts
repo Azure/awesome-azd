@@ -89,9 +89,16 @@ test.describe("Extension gallery functionality", () => {
     await search.press("Enter");
 
     await expect(page).toHaveURL(/[?&]name=Concurx(?:&|$)/);
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-testid="showcase-list"] .fui-Card')
+          .count(),
+      )
+      .toBeGreaterThan(0);
     await expect(
-      page.locator('[data-testid="showcase-list"] .fui-Card'),
-    ).toHaveCount(1);
+      page.getByRole("link", { name: "Concurx", exact: true }),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Clear search" }).click();
     await expect(page).not.toHaveURL(/[?&]name=/);

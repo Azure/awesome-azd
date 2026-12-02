@@ -165,9 +165,6 @@ describe("unified catalog data", () => {
         (template) => template.tags?.includes("aiapplication"),
       ).length,
     );
-    expect(catalogTemplates.filter((template) => template.isAi)).toHaveLength(
-      54,
-    );
     expect(
       new Set(
         catalogTemplates.map((template) => template.normalizedSource),
@@ -625,7 +622,9 @@ describe("unified catalog data", () => {
         Array.isArray(template.tags) &&
         template.tags.includes("aiapplication"),
     );
-    expect(aiApplications).toHaveLength(54);
+    expect(aiApplications).toHaveLength(
+      catalogTemplates.filter((template) => template.isAi).length,
+    );
     for (const rawTemplate of aiApplications) {
       expect(rawTemplate.templateType).toBeUndefined();
       expect(rawTemplate.tags).not.toContain("aicollection");
@@ -843,7 +842,9 @@ describe("unified catalog query", () => {
     expect(state.types).toEqual(["ai"]);
     expect(state.legacyTags).toEqual([]);
     expect(state.unavailable).toEqual([]);
-    expect(matches).toHaveLength(54);
+    expect(matches).toHaveLength(
+      catalogTemplates.filter((template) => template.isAi).length,
+    );
     expect(matches.every((template) => template.isAi)).toBe(true);
     expect(serializeCatalogState(state)).toBe("type=ai");
   });

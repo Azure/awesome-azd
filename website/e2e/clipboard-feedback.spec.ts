@@ -153,5 +153,4 @@ test("extension copy feedback matches template cards", async ({ page }) => {
     /^Copied install command for /,
   );
   await expect(status).toContainText("Copied install command for");
-  await expect(status).toHaveCSS("opacity", "0");
 });

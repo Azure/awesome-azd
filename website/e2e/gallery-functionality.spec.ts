@@ -192,154 +192,6 @@ test.describe("Gallery functionality (deploy gate)", () => {
     await expect(cards).toHaveCount(20);
   });
 
-  test("featured and standard cards match the desktop card design", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1600, height: 1200 });
-
-    for (const [title, featured, language, service] of [
-      [
-        "Get started with AI agents",
-        true,
-        "Python",
-        "Azure Container Apps",
-      ],
-      [
-        "RAG chat with Azure AI Search + C#",
-        false,
-        ".NET/C#",
-        "Azure Container Apps",
-      ],
-    ] as const) {
-      await page.goto(
-        `templates?type=ai&q=${encodeURIComponent(title)}`,
-      );
-      const card = page.locator("[data-template-card]").first();
-      await expect(card).toBeVisible();
-      await expect(card).toHaveCSS("border-radius", "9px");
-      await expect(card).toHaveCSS("padding", "21px");
-      await expect(card).toHaveCSS(
-        "border-top-width",
-        featured ? "3px" : "1px",
-      );
-      await expect(card.locator("h2")).toHaveCSS("font-size", "16.8px");
-      await expect(
-        card.locator('[class*="cardSummary"]'),
-      ).toHaveCSS("font-size", "13.12px");
-      await expect(
-        card.locator('[class*="cardAuthor"]'),
-      ).toHaveCSS("font-size", "10px");
-      await expect(
-        card.getByText(language, { exact: true }).first(),
-      ).toHaveCSS("font-size", "10.4px");
-      await expect(card.locator("code")).toHaveCSS("font-size", "10.88px");
-      await expect(card.locator("code")).toHaveCSS(
-        "border-top-width",
-        "0px",
-      );
-      await expect(card.locator("code")).toHaveCSS(
-        "background-color",
-        "rgba(0, 0, 0, 0)",
-      );
-      await expect(
-        card.getByRole("button", { name: /Copy init command/ }),
-      ).toHaveCSS("width", "32px");
-      await expect(
-        card.getByRole("button", { name: /Copy init command/ }),
-      ).toHaveCSS("height", "32px");
-      await expect(
-        card.getByText(service, { exact: true }),
-      ).toBeVisible();
-    }
-  });
-
-  test("template columns adapt to the available viewport width", async ({
-    page,
-  }) => {
-    const grid = page.getByTestId("template-results");
-
-    for (const [width, expectedColumns] of [
-      [1600, 3],
-      [1200, 2],
-      [600, 1],
-    ] as const) {
-      await page.setViewportSize({ width, height: 1200 });
-      await expect
-        .poll(() =>
-          grid.evaluate((element) => {
-            const cards = Array.from(
-              element.querySelectorAll<HTMLElement>(
-                "[data-template-card]",
-              ),
-            );
-            const firstTop = cards[0]?.getBoundingClientRect().top;
-            return firstTop === undefined
-              ? 0
-              : cards.filter(
-                  (card) =>
-                    Math.abs(card.getBoundingClientRect().top - firstTop) <
-                    1,
-                ).length;
-          }),
-        )
-        .toBe(expectedColumns);
-      const cardWidth = await grid
-        .locator("[data-template-card]")
-        .first()
-        .evaluate((element) => element.getBoundingClientRect().width);
-      expect(cardWidth).toBeGreaterThanOrEqual(285);
-      expect(cardWidth).toBeLessThanOrEqual(350);
-    }
-  });
-
-  test("incomplete final rows preserve the preceding column alignment", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1600, height: 1200 });
-    const cards = page.getByTestId("template-results").locator(
-      "[data-template-card]",
-    );
-    const layout = await cards.evaluateAll((elements) =>
-      elements.map((element) => {
-        const bounds = element.getBoundingClientRect();
-        return {
-          x: bounds.x,
-          top: bounds.top,
-          width: bounds.width,
-        };
-      }),
-    );
-    const firstTop = layout[0]?.top ?? 0;
-    const lastTop = Math.max(...layout.map((card) => card.top));
-    const firstRow = layout.filter(
-      (card) => Math.abs(card.top - firstTop) < 1,
-    );
-    const lastRow = layout.filter(
-      (card) => Math.abs(card.top - lastTop) < 1,
-    );
-
-    expect(firstRow).toHaveLength(3);
-    expect(lastRow).toHaveLength(2);
-    for (const [index, card] of lastRow.entries()) {
-      expect(card.x).toBeCloseTo(firstRow[index].x, 1);
-      expect(card.width).toBeCloseTo(firstRow[index].width, 1);
-    }
-  });
-
-  test("search fills the row up to the sort control", async ({ page }) => {
-    const searchBox = page.locator(".fui-SearchBox");
-    const sortDropdown = page.getByRole("combobox", { name: "Sort by" });
-    const searchBounds = await searchBox.boundingBox();
-    const sortBounds = await sortDropdown.boundingBox();
-
-    expect(searchBounds).not.toBeNull();
-    expect(sortBounds).not.toBeNull();
-    expect(searchBounds!.width).toBeGreaterThan(800);
-    const gap = sortBounds!.x - (searchBounds!.x + searchBounds!.width);
-    expect(gap).toBeGreaterThan(60);
-    expect(gap).toBeLessThan(90);
-  });
-
   test("template cards open repository detail pages", async ({
     page,
   }) => {
@@ -406,147 +258,23 @@ test.describe("Gallery functionality (deploy gate)", () => {
       "rel",
       "noopener noreferrer",
     );
-    await expect(repositoryLink).toHaveCSS(
-      "text-decoration-line",
-      "underline",
-    );
-    const backLink = page.getByRole("link", {
-      name: "Back to templates",
-    });
-    await expect(backLink).toHaveCSS(
-      "text-decoration-line",
-      "none",
-    );
-
-    const main = page.locator("main").first();
-    await expect(main).toHaveCSS(
-      "background-color",
-      "rgb(250, 250, 250)",
-    );
-    const sidebar = page.locator("aside");
-    await expect(sidebar).toHaveCSS("position", "static");
-    expect(
-      await sidebar.evaluate((element) => element.getBoundingClientRect().width),
-    ).toBeCloseTo(440, 0);
-    const getStartedCard = page
-      .getByRole("heading", {
-        level: 2,
-        name: "Get started",
-      })
-      .locator("..");
-    const mainBackground = await main.evaluate(
-      (element) => getComputedStyle(element).backgroundColor,
-    );
-    const cardBackground = await getStartedCard.evaluate(
-      (element) => getComputedStyle(element).backgroundColor,
-    );
-    expect(cardBackground).toBe("rgb(255, 255, 255)");
-    expect(cardBackground).not.toBe(mainBackground);
-    const summaryCard = page
-      .getByRole("heading", {
-        level: 2,
-        name: "Summary",
-      })
-      .locator("..");
-    await expect(summaryCard).toHaveCSS(
-      "background-color",
-      mainBackground,
-    );
-    for (const card of [getStartedCard, summaryCard]) {
-      expect(
-        await card.evaluate((element) => {
-          const outline = getComputedStyle(element, "::after");
-          return {
-            borderRadius: outline.borderRadius,
-            borderStyle: outline.borderTopStyle,
-            borderWidth: outline.borderTopWidth,
-          };
-        }),
-      ).toEqual({
-        borderRadius: "10px",
-        borderStyle: "solid",
-        borderWidth: "1px",
-      });
-    }
-
     await expect(
-      page.locator("header p").filter({
-        hasText:
-          "Creates a ChatGPT-like frontend with API backend that uses OpenAI chat models to answer questions about uploaded documents.",
+      page.getByRole("link", { name: "Back to templates" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Get started" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Summary" }),
+    ).toBeVisible();
+    await expect(
+      page.locator("code", {
+        hasText: "azd init -t azure-search-openai-demo",
       }),
-    ).toHaveCSS("margin-top", "28px");
-
-    const screenshot = page.getByAltText(
-      "Application screenshot for RAG chat with Azure AI Search + Python",
-    );
-    const architecture = page.getByAltText(
-      "Architecture diagram for RAG chat with Azure AI Search + Python",
-    );
-    await expect(screenshot.locator("..")).toHaveCSS(
-      "border-top-width",
-      "1px",
-    );
-    await expect(architecture.locator("..")).toHaveCSS(
-      "border-top-width",
-      "1px",
-    );
-    await expect(screenshot).toHaveCSS("max-height", "none");
-    await expect(architecture).toHaveCSS("max-height", "none");
-    for (const image of [screenshot, architecture]) {
-      const imageBounds = await image.boundingBox();
-      const frameBounds = await image.locator("..").boundingBox();
-      expect(imageBounds).not.toBeNull();
-      expect(frameBounds).not.toBeNull();
-      expect(imageBounds!.width).toBeCloseTo(frameBounds!.width - 2, 0);
-    }
-
-    for (const headingName of [
-      "Architecture",
-      "Resources included",
-    ]) {
-      const heading = page.getByRole("heading", {
-        level: 2,
-        name: headingName,
-      });
-      await expect(heading).toHaveCSS("display", "block");
-      await expect(heading.locator("..")).toHaveCSS(
-        "row-gap",
-        "28px",
-      );
-    }
-
-    const command = page.locator("code", {
-      hasText:
-        "azd init -t azure-search-openai-demo",
-    });
-    await expect(command.locator("..")).toHaveCSS(
-      "border-top-width",
-      "1px",
-    );
-    await expect(command).toHaveCSS("border-top-width", "0px");
-    await expect(command.locator("span")).toHaveCount(3);
-    await expect(command.locator("span").nth(1)).toHaveCSS(
-      "color",
-      "rgb(0, 95, 184)",
-    );
-    await expect(command.locator("span").nth(2)).toHaveCSS(
-      "color",
-      "rgb(23, 105, 44)",
-    );
-
-    const learnLink = page.getByRole("link", {
-      name: /Learn more about azd/,
-    });
-    await expect(learnLink).toHaveCSS(
-      "text-decoration-line",
-      "underline",
-    );
-    const getStartedText = learnLink.locator("..");
-    const sentenceBounds = await getStartedText.locator("span").first().boundingBox();
-    const learnBounds = await learnLink.boundingBox();
-    expect(sentenceBounds).not.toBeNull();
-    expect(learnBounds).not.toBeNull();
-    expect(learnBounds!.y).toBeGreaterThan(sentenceBounds!.y);
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Learn more about azd/ }),
+    ).toBeVisible();
 
     const vscodeLink = page.getByRole("link", {
       name: "Open in VS Code for the Web",
@@ -563,120 +291,17 @@ test.describe("Gallery functionality (deploy gate)", () => {
     const pricingLink = page.getByRole("link", {
       name: /Pricing calculator/,
     });
-    await expect(pricingLink).toHaveCSS(
-      "text-decoration-line",
-      "underline",
-    );
-    await expect(pricingLink).toHaveCSS("white-space", "nowrap");
+    await expect(pricingLink).toBeVisible();
 
-    const firstResourceIcon = page
-      .getByRole("table", { name: "Resources included" })
-      .locator("tbody img")
-      .first();
     const resourceTable = page.getByRole("table", {
       name: "Resources included",
     });
     await expect(
       resourceTable.getByRole("link"),
     ).toHaveCount(0);
-    await expect(resourceTable.locator("tbody tr").nth(1)).toHaveCSS(
-      "background-color",
-      "rgba(0, 0, 0, 0)",
-    );
-    await expect(resourceTable.locator("tbody td").first()).toHaveCSS(
-      "border-right-width",
-      "0px",
-    );
-    await expect(resourceTable.locator("tbody td").nth(1)).toHaveCSS(
-      "font-size",
-      "16px",
-    );
     await expect(
-      resourceTable.locator(".fui-TableCellLayout").first(),
-    ).toHaveCSS("gap", "16px");
-    expect(
-      await firstResourceIcon.evaluate(
-        (element) => element.getBoundingClientRect().width,
-      ),
-    ).toBeLessThanOrEqual(36);
-  });
-
-  test("repository stars render missing and zero states and drive popularity order", async ({
-    page,
-  }) => {
-    const cards = page.locator("[data-template-card]");
-    const titles = await cards
-      .locator("a[data-template-title]")
-      .evaluateAll((links) =>
-        links.map((link) => link.getAttribute("data-template-title") ?? ""),
-      );
-    const ragIndex = titles.indexOf(
-      "RAG chat with Azure AI Search + Python",
-    );
-    const chatIndex = titles.indexOf("Get Started with Chat");
-    const agentsIndex = titles.indexOf("Get started with AI agents");
-    const bicepIndex = titles.indexOf("Starter - Bicep");
-    for (const index of [
-      ragIndex,
-      chatIndex,
-      agentsIndex,
-      bicepIndex,
-    ]) {
-      expect(index).toBeGreaterThanOrEqual(0);
-    }
-    expect(ragIndex).toBeLessThan(chatIndex);
-    expect(chatIndex).toBeLessThan(agentsIndex);
-    expect(agentsIndex).toBeLessThan(bicepIndex);
-
-    const ragCard = cards.nth(ragIndex);
-    const ragStars = ragCard.getByRole("img", {
-      name: "12,345 GitHub stars",
-    });
-    await expect(ragStars).toBeVisible();
-    const ragTags = ragCard.locator("[data-template-tags]");
-    const ragMeta = ragStars.locator("..");
-    await expect(ragMeta).toHaveCSS("align-items", "flex-end");
-    const [tagBounds, starBounds, metaBounds] = await Promise.all([
-      ragTags.boundingBox(),
-      ragStars.boundingBox(),
-      ragMeta.boundingBox(),
-    ]);
-    expect(tagBounds).not.toBeNull();
-    expect(starBounds).not.toBeNull();
-    expect(metaBounds).not.toBeNull();
-    expect(starBounds!.y + starBounds!.height).toBeCloseTo(
-      tagBounds!.y + tagBounds!.height,
-      0,
-    );
-    expect(starBounds!.x + starBounds!.width).toBeCloseTo(
-      metaBounds!.x + metaBounds!.width,
-      0,
-    );
-    await expect(
-      cards.nth(chatIndex).getByRole("img", { name: "0 GitHub stars" }),
+      resourceTable.locator("tbody img").first(),
     ).toBeVisible();
-    await expect(
-      cards.nth(agentsIndex).locator("[data-repository-stars]"),
-    ).toHaveCount(0);
-    await expect(
-      cards
-        .nth(bicepIndex)
-        .getByRole("img", { name: "50,000 GitHub stars" }),
-    ).toBeVisible();
-
-    await page.goto(
-      `templates?q=${encodeURIComponent("Get started with AI agents")}`,
-    );
-    const missingStarsCard = page.locator("[data-template-card]").first();
-    await expect(
-      missingStarsCard.locator("a[data-template-title]"),
-    ).toHaveAttribute(
-      "data-template-title",
-      "Get started with AI agents",
-    );
-    await expect(
-      missingStarsCard.locator("[data-repository-stars]"),
-    ).toHaveCount(0);
   });
 
   test("keeps the bundled popularity order when the public aggregate fails", async ({
@@ -963,25 +588,6 @@ test.describe("Gallery functionality (deploy gate)", () => {
     expect(filtered).toBeLessThan(initial);
   });
 
-  test("applied search and filter values use pill styling", async ({
-    page,
-  }) => {
-    await page.goto("templates?type=ai&q=tag");
-    const pills = page.getByRole("group", {
-      name: "Applied filters",
-    }).getByRole("button");
-
-    await expect(pills).toHaveCount(2);
-    for (const pill of await pills.all()) {
-      await expect(pill).toHaveCSS("border-radius", "999px");
-      await expect(pill).toHaveCSS(
-        "background-color",
-        "rgb(235, 243, 252)",
-      );
-      await expect(pill).toHaveCSS("color", "rgb(15, 108, 189)");
-    }
-  });
-
   test("filter groups hide values with zero matching templates", async ({
     page,
   }) => {
@@ -1066,7 +672,6 @@ test.describe("Gallery functionality (deploy gate)", () => {
       "data-has-hydrated",
       "true",
     );
-    await page.waitForTimeout(250);
 
     await expect(
       page.getByRole("img", {

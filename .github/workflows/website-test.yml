@@ -66,7 +66,7 @@ jobs:
       - name: Run Playwright tests
         if: ${{ github.event_name == 'workflow_call' || github.event_name == 'workflow_dispatch' }}
         working-directory: website
-        run: npx playwright test
+        run: npm run test:e2e
 
       - name: Upload Playwright report
         if: ${{ failure() && (github.event_name == 'workflow_call' || github.event_name == 'workflow_dispatch') }}

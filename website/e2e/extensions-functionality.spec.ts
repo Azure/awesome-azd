@@ -1,5 +1,16 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import extensions from "../static/extensions.json";
+
+async function resultCount(page: Page): Promise<number> {
+  const text =
+    (await page
+      .getByRole("status")
+      .filter({ hasText: / extensions$/ })
+      .textContent()) ?? "";
+  const numbers = text.match(/\d+/g);
+  expect(numbers, `expected numbers in status: "${text}"`).not.toBeNull();
+  return Number(numbers![numbers!.length - 1]);
+}
 
 test.describe("Extension gallery functionality", () => {
   test.beforeEach(async ({ page }) => {
@@ -73,6 +84,67 @@ test.describe("Extension gallery functionality", () => {
     await mobileFilters.click();
     await expect(mobileFilters).toHaveAttribute("aria-expanded", "true");
     await expect(filterPanel).toBeVisible();
+  });
+
+  test("filters update results, URL, and applied controls", async ({
+    page,
+  }) => {
+    await page.goto("extensions");
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-has-hydrated",
+      "true",
+    );
+
+    const filterPanel = page.getByTestId("extension-filter-panel");
+    const options = filterPanel.locator(".fui-Checkbox");
+    let selectedOption: Locator | undefined;
+    let selectedCount = 0;
+
+    for (let index = 0; index < (await options.count()); index += 1) {
+      const option = options.nth(index);
+      const count = Number(await option.locator("small").textContent());
+      if (count > 0 && count < extensions.length) {
+        selectedOption = option;
+        selectedCount = count;
+        break;
+      }
+    }
+
+    if (selectedOption === undefined) {
+      throw new Error("Expected an extension filter that narrows results.");
+    }
+
+    const checkbox = selectedOption.getByRole("checkbox");
+    const checkboxId = await checkbox.getAttribute("id");
+    if (!checkboxId?.startsWith("showcase_checkbox_id_")) {
+      throw new Error("Expected the extension filter checkbox id.");
+    }
+    const selectedTag = checkboxId.replace("showcase_checkbox_id_", "");
+
+    await checkbox.check();
+
+    await expect(checkbox).toBeChecked();
+    await expect
+      .poll(() => new URL(page.url()).searchParams.getAll("tags"))
+      .toContain(selectedTag);
+    await expect.poll(() => resultCount(page)).toBe(selectedCount);
+
+    const appliedFilters = page.getByRole("group", {
+      name: "Applied filters",
+    });
+    const removeFilter = appliedFilters
+      .getByRole("button", { name: /^Remove .+ filter$/ })
+      .first();
+    await expect(removeFilter).toBeVisible();
+
+    await removeFilter.click();
+
+    await expect(checkbox).not.toBeChecked();
+    await expect
+      .poll(() => new URL(page.url()).searchParams.getAll("tags"))
+      .not.toContain(selectedTag);
+    await expect.poll(() => resultCount(page)).toBe(extensions.length);
+    await expect(appliedFilters).toHaveCount(0);
   });
 
   test("search submits and clears", async ({ page }) => {

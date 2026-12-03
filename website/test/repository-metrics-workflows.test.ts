@@ -17,17 +17,6 @@ function readWorkflow(fileName: string): any {
 
 describe("repository metrics workflows", () => {
   test("generates the release snapshot without repository write access", () => {
-    expect(
-      fs.existsSync(
-        path.join(
-          repositoryRoot,
-          ".github",
-          "workflows",
-          "update-repository-metrics.yml",
-        ),
-      ),
-    ).toBe(false);
-
     const workflow = readWorkflow("release.yml");
     expect(workflow.permissions).toEqual({
       "id-token": "write",

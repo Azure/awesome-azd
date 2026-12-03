@@ -65,10 +65,10 @@ jobs:
       - name: Install website dependencies
         working-directory: website
         run: npm ci
-      - name: Validate live repository metrics
+      - name: Prepare release repository metrics snapshot
         working-directory: website
         run: |
-          if ! node scripts/validate-repository-metrics.js; then
+          if ! node scripts/update-repository-metrics-snapshot.js; then
             echo "::warning::Live repository metrics are unavailable or invalid; deploying with bundled star counts."
           fi
       - name: Build website

@@ -16,44 +16,41 @@ function readWorkflow(fileName: string): any {
 }
 
 describe("repository metrics workflows", () => {
-  test("opens a tested weekly PR for the bundled snapshot", () => {
-    const workflow = readWorkflow(
-      "update-repository-metrics.yml",
-    );
-    expect(workflow.on.schedule).toEqual([
-      { cron: "0 17 * * 1" },
-    ]);
+  test("generates the release snapshot without repository write access", () => {
+    expect(
+      fs.existsSync(
+        path.join(
+          repositoryRoot,
+          ".github",
+          "workflows",
+          "update-repository-metrics.yml",
+        ),
+      ),
+    ).toBe(false);
+
+    const workflow = readWorkflow("release.yml");
     expect(workflow.permissions).toEqual({
-      contents: "write",
-      "pull-requests": "write",
+      "id-token": "write",
+      contents: "read",
+      pages: "write",
+      deployments: "write",
     });
 
-    const steps =
-      workflow.jobs["update-repository-metrics"].steps;
-    expect(
-      steps.find(
-        (step: any) =>
-          step.name === "Update bundled repository metrics",
-      ).run,
-    ).toContain(
-      "node scripts/update-repository-metrics-snapshot.js",
-    );
-    expect(
-      steps.find(
-        (step: any) => step.name === "Test updated snapshot",
-      ).run,
-    ).toBe("npm test -- --runInBand");
-    const createPullRequest = steps.find(
+    const prepareSnapshot = workflow.jobs.deploy.steps.find(
       (step: any) =>
-        step.name === "Create or update Pull Request",
+        step.name ===
+        "Prepare release repository metrics snapshot",
     );
-    expect(createPullRequest.run).toContain(
-      "website/src/catalog/repository-metrics.generated.json",
+    expect(prepareSnapshot.run).toContain(
+      "if ! node scripts/update-repository-metrics-snapshot.js",
     );
-    expect(createPullRequest.run).toContain("gh pr create");
+    expect(prepareSnapshot.run).toContain("::warning::");
+    expect(prepareSnapshot.run).toContain(
+      "deploying with bundled star counts",
+    );
   });
 
-  test("runs website testing and live metrics validation before release", () => {
+  test("tests, refreshes, and builds the site before deployment", () => {
     const workflow = readWorkflow("release.yml");
     expect(workflow.jobs["test-website"].uses).toBe(
       "./.github/workflows/website-test.yml",
@@ -61,9 +58,10 @@ describe("repository metrics workflows", () => {
 
     const deploy = workflow.jobs.deploy;
     expect(deploy.needs).toEqual(["guard", "test-website"]);
-    const validateIndex = deploy.steps.findIndex(
+    const prepareSnapshotIndex = deploy.steps.findIndex(
       (step: any) =>
-        step.name === "Validate live repository metrics",
+        step.name ===
+        "Prepare release repository metrics snapshot",
     );
     const buildIndex = deploy.steps.findIndex(
       (step: any) => step.name === "Build website",
@@ -72,19 +70,8 @@ describe("repository metrics workflows", () => {
       (step: any) => step.id === "deployment",
     );
 
-    expect(validateIndex).toBeGreaterThan(-1);
-    expect(
-      deploy.steps[validateIndex].run,
-    ).toContain(
-      "if ! node scripts/validate-repository-metrics.js",
-    );
-    expect(
-      deploy.steps[validateIndex].run,
-    ).toContain("::warning::");
-    expect(
-      deploy.steps[validateIndex].run,
-    ).toContain("deploying with bundled star counts");
-    expect(validateIndex).toBeLessThan(buildIndex);
+    expect(prepareSnapshotIndex).toBeGreaterThan(-1);
+    expect(prepareSnapshotIndex).toBeLessThan(buildIndex);
     expect(buildIndex).toBeLessThan(deployIndex);
   });
 });

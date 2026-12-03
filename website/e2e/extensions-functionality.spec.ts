@@ -5,7 +5,7 @@ async function resultCount(page: Page): Promise<number> {
   const text =
     (await page
       .getByRole("status")
-      .filter({ hasText: / extensions$/ })
+      .filter({ hasText: / extensions?$/ })
       .textContent()) ?? "";
   const numbers = text.match(/\d+/g);
   expect(numbers, `expected numbers in status: "${text}"`).not.toBeNull();
@@ -162,18 +162,16 @@ test.describe("Extension gallery functionality", () => {
 
     await expect(page).toHaveURL(/[?&]name=Concurx(?:&|$)/);
     await expect
-      .poll(() =>
-        page
-          .locator('[data-testid="showcase-list"] .fui-Card')
-          .count(),
-      )
-      .toBeGreaterThan(0);
+      .poll(() => resultCount(page))
+      .toBeLessThan(extensions.length);
+    expect(await resultCount(page)).toBeGreaterThan(0);
     await expect(
       page.getByRole("link", { name: "Concurx", exact: true }),
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Clear search" }).click();
     await expect(page).not.toHaveURL(/[?&]name=/);
+    await expect.poll(() => resultCount(page)).toBe(extensions.length);
     await expect(
       page.locator('[data-testid="showcase-list"] .fui-Card'),
     ).toHaveCount(Math.min(20, extensions.length));

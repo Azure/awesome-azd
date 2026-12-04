@@ -38,6 +38,10 @@ import type {
   CatalogTemplateDetail,
 } from "../../../catalog/catalogTypes";
 import { useRuntimeRepositoryStars } from "../../../catalog/useRuntimeRepositoryMetrics";
+import {
+  getAnalyticsData,
+  getTemplateAnalyticsId,
+} from "../../../utils/analytics";
 import { getGalleryReturnLocation } from "../../../utils/galleryNavigation";
 import { serializeStructuredData } from "../../../utils/structuredData";
 import { getOpenInVSCodeUrl } from "../../../utils/vscode";
@@ -180,12 +184,21 @@ function TemplateStarCount({
   );
 }
 
+function getDetailAnalyticsData(group: string, templateTitle: string): string {
+  return getAnalyticsData(
+    group,
+    getTemplateAnalyticsId("Template detail", templateTitle),
+  );
+}
+
 function AuthorByline({
   authors,
   authorUrls,
+  templateTitle,
 }: {
   authors: readonly string[];
   authorUrls: readonly string[];
+  templateTitle: string;
 }): React.JSX.Element {
   return (
     <span className={styles.authors}>
@@ -200,6 +213,13 @@ function AuthorByline({
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-m={getAnalyticsData(
+                  "Template Author",
+                  getTemplateAnalyticsId(
+                    `Template detail (${author})`,
+                    templateTitle,
+                  ),
+                )}
               >
                 {author}
               </a>
@@ -306,6 +326,10 @@ function GetStartedCard({
           idleLabel={`Copy init command for ${template.title}`}
           copiedLabel={`Copied init command for ${template.title}`}
           className={styles.copyCommand}
+          analyticsData={getDetailAnalyticsData(
+            "Copy Button (azd init)",
+            template.title,
+          )}
         >
           <Copy16Regular aria-hidden="true" />
         </CopyAction>
@@ -318,6 +342,7 @@ function GetStartedCard({
           href="https://aka.ms/azd"
           target="_blank"
           rel="noopener noreferrer"
+          data-m={getDetailAnalyticsData("Learn About azd", template.title)}
         >
           Learn more about azd <Open16Regular aria-hidden="true" />
         </a>
@@ -335,6 +360,7 @@ function GetStartedCard({
           rel="noopener noreferrer"
           aria-label="Open in VS Code for the Web"
           appearance="primary"
+          data-m={getDetailAnalyticsData("Open in VS Code", template.title)}
           icon={
             <img
               className={styles.vscodeIcon}
@@ -353,6 +379,10 @@ function GetStartedCard({
           rel="noopener noreferrer"
           aria-label="Open in GitHub Codespaces"
           appearance="secondary"
+          data-m={getDetailAnalyticsData(
+            "Open in GitHub Codespaces",
+            template.title,
+          )}
           icon={<Open16Regular aria-hidden="true" />}
         >
           Open in GitHub Codespaces
@@ -421,6 +451,10 @@ function SummaryCard({
             href="https://azure.microsoft.com/pricing/calculator/"
             target="_blank"
             rel="noopener noreferrer"
+            data-m={getDetailAnalyticsData(
+              "Pricing Calculator",
+              template.title,
+            )}
           >
             Pricing calculator <Open16Regular aria-hidden="true" />
           </a>
@@ -516,6 +550,10 @@ export default function TemplateDetailPage({
                 <Link
                   to={returnUrl}
                   className={styles.backLink}
+                  data-m={getDetailAnalyticsData(
+                    "Back to Templates",
+                    template.title,
+                  )}
                   onClick={(event) => {
                     if (
                       galleryReturnLocation === undefined ||
@@ -545,6 +583,13 @@ export default function TemplateDetailPage({
                         href={template.source}
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-m={getAnalyticsData(
+                          "View on GitHub",
+                          getTemplateAnalyticsId(
+                            "Template detail repository link",
+                            template.title,
+                          ),
+                        )}
                       >
                         {owner} / {repositoryName}
                       </a>
@@ -564,6 +609,7 @@ export default function TemplateDetailPage({
                         <AuthorByline
                           authors={template.authors}
                           authorUrls={template.authorUrls}
+                          templateTitle={template.title}
                         />
                       </span>
                       <span aria-hidden="true">•</span>
@@ -571,6 +617,10 @@ export default function TemplateDetailPage({
                         href={template.source}
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-m={getDetailAnalyticsData(
+                          "View on GitHub",
+                          template.title,
+                        )}
                       >
                         View on GitHub
                       </a>

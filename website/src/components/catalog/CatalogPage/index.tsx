@@ -27,6 +27,7 @@ import type { CatalogListingTemplate } from "../../../catalog/catalogTypes";
 import {
   catalogFacets,
   clearCatalogState,
+  getFacetAnalyticsId,
   getFacetLabel,
   parseCatalogState,
   queryCatalog,
@@ -36,6 +37,7 @@ import {
   type CatalogSort,
   type CatalogState,
 } from "../../../catalog/catalogQuery";
+import { getAnalyticsData } from "../../../utils/analytics";
 import {
   captureGalleryNavigationState,
   createTemplateDetailNavigationState,
@@ -375,7 +377,14 @@ export default function CatalogPage({
                 </div>
                 <div className={styles.heroAction}>
                   <p>Have your own code, or starting from scratch?</p>
-                  <Link className={styles.outlineButton} to={startUrl}>
+                  <Link
+                    className={styles.outlineButton}
+                    to={startUrl}
+                    data-m={getAnalyticsData(
+                      "Start With My Own Code",
+                      "Catalog hero",
+                    )}
+                  >
                     Start with my own code
                   </Link>
                 </div>
@@ -482,6 +491,7 @@ export default function CatalogPage({
                 size="small"
                 aria-controls="catalog-filters"
                 aria-expanded={mobileFiltersOpen}
+                data-m={getAnalyticsData("Filters", "Mobile filters toggle")}
                 onClick={() => {
                   setMobileFiltersOpen((open) => !open);
                 }}
@@ -503,6 +513,7 @@ export default function CatalogPage({
                       appearance="transparent"
                       size="small"
                       className={controlStyles.clearAll}
+                      data-m={getAnalyticsData("Clear Filters", "Filter panel")}
                       onClick={clearAll}
                     >
                       Clear all
@@ -540,6 +551,7 @@ export default function CatalogPage({
                         appearance="outline"
                         size="small"
                         shape="circular"
+                        data-m={getAnalyticsData("Remove Filter", "Search")}
                         onClick={() => {
                           setSearchValue("");
                           pushState({
@@ -560,6 +572,10 @@ export default function CatalogPage({
                           appearance="outline"
                           size="small"
                           shape="circular"
+                          data-m={getAnalyticsData(
+                            "Remove Filter",
+                            getFacetAnalyticsId(facet, value),
+                          )}
                           onClick={() => {
                             pushState({
                               ...state,
@@ -602,6 +618,10 @@ export default function CatalogPage({
                         <Button
                           className={styles.button}
                           appearance="secondary"
+                          data-m={getAnalyticsData(
+                            "Clear Filters",
+                            "Empty results",
+                          )}
                           onClick={clearAll}
                         >
                           Clear search and filters
@@ -609,6 +629,10 @@ export default function CatalogPage({
                         <Link
                           className={`${styles.button} ${styles.blueButton}`}
                           to={startUrl}
+                          data-m={getAnalyticsData(
+                            "Start With My Own Code",
+                            "Empty results",
+                          )}
                         >
                           Start with my own code
                         </Link>
@@ -627,6 +651,10 @@ export default function CatalogPage({
                           size="small"
                           aria-label="Previous page"
                           disabled={safeCurrentPage === 1}
+                          data-m={getAnalyticsData(
+                            "Pagination",
+                            "Previous page",
+                          )}
                           onClick={() => changePage(safeCurrentPage - 1)}
                         >
                           ←
@@ -643,6 +671,10 @@ export default function CatalogPage({
                               aria-current={
                                 item === safeCurrentPage ? "page" : undefined
                               }
+                              data-m={getAnalyticsData(
+                                "Pagination",
+                                `Page ${item}`,
+                              )}
                               onClick={() => changePage(item)}
                             >
                               {item}
@@ -658,6 +690,7 @@ export default function CatalogPage({
                           size="small"
                           aria-label="Next page"
                           disabled={safeCurrentPage === totalPages}
+                          data-m={getAnalyticsData("Pagination", "Next page")}
                           onClick={() => changePage(safeCurrentPage + 1)}
                         >
                           →
@@ -683,8 +716,24 @@ export default function CatalogPage({
                 </small>
               </div>
               <div className={styles.agentActions}>
-                <a href={llmsUrl}>View llms.txt</a>
-                <a href={catalogJsonUrl}>Catalog JSON</a>
+                <a
+                  href={llmsUrl}
+                  data-m={getAnalyticsData(
+                    "Coding Agent Resources",
+                    "llms.txt",
+                  )}
+                >
+                  View llms.txt
+                </a>
+                <a
+                  href={catalogJsonUrl}
+                  data-m={getAnalyticsData(
+                    "Coding Agent Resources",
+                    "Catalog JSON",
+                  )}
+                >
+                  Catalog JSON
+                </a>
               </div>
             </section>
           </main>

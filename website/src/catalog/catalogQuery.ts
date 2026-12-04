@@ -175,6 +175,35 @@ export function getFacetLabel(facet: CatalogFacet, value: string): string {
   return facet.labels?.[value] ?? value;
 }
 
+// Keep analytics content IDs aligned with the tag IDs reported before the
+// catalog redesign so historical "Tags" reports stay comparable.
+const facetAnalyticsIds: Partial<
+  Record<CatalogFacetKey, Record<string, string>>
+> = {
+  types: { ai: "aicollection" },
+  authorship: { Microsoft: "msft", Community: "community" },
+};
+
+export function getFacetAnalyticsId(
+  facet: CatalogFacet,
+  value: string,
+): string {
+  const mappedId = facetAnalyticsIds[facet.key]?.[value];
+  if (mappedId !== undefined) {
+    return mappedId;
+  }
+  if (facet.key === "services" || facet.key === "legacyTags") {
+    return canonicalizeCatalogTagId(value) ?? value;
+  }
+  if (supportsLegacyTagCompatibility(facet.key)) {
+    const compatibilityIds = getCatalogTagCompatibilityIds(value);
+    if (compatibilityIds.length === 1) {
+      return compatibilityIds[0];
+    }
+  }
+  return value;
+}
+
 export function getFacetOptions(
   records: readonly CatalogListingTemplate[],
   facet: CatalogFacet,

@@ -11,6 +11,7 @@ import useIsBrowser from "@docusaurus/useIsBrowser";
 import Layout from "@theme/Layout";
 import { Select } from "@fluentui/react-components";
 import { Copy16Regular } from "@fluentui/react-icons";
+import { getAnalyticsData } from "../../../utils/analytics";
 import SiteFluentProvider from "../../SiteFluentProvider";
 import CopyAction from "../CopyAction";
 import styles from "./styles.module.css";
@@ -46,6 +47,10 @@ function Command({ command }: { command: string }): React.JSX.Element {
         idleLabel={`Copy ${command} command`}
         copiedLabel={`${command} copied`}
         className={styles.copyCommand}
+        analyticsData={getAnalyticsData(
+          `Copy Button (${command})`,
+          `Start with code: ${command}`,
+        )}
       >
         <Copy16Regular aria-hidden="true" />
       </CopyAction>
@@ -91,6 +96,10 @@ function InstallCommand(): React.JSX.Element {
         idleLabel="Copy install command"
         copiedLabel="Install command copied"
         className={styles.copyCommand}
+        analyticsData={getAnalyticsData(
+          "Copy Button (azd install)",
+          `Start with code: ${selectedOption.label}`,
+        )}
       >
         <Copy16Regular aria-hidden="true" />
       </CopyAction>
@@ -125,7 +134,15 @@ export default function StartWithCodePage(): React.JSX.Element {
           <div className={styles.page}>
             <main className={styles.main}>
             <div className={styles.breadcrumb}>
-              <Link to={backUrl}>← Back to templates</Link>
+              <Link
+                to={backUrl}
+                data-m={getAnalyticsData(
+                  "Back to Templates",
+                  "Start with code",
+                )}
+              >
+                ← Back to templates
+              </Link>
             </div>
             <h1>Start with your own code</h1>
             <p className={styles.lead}>

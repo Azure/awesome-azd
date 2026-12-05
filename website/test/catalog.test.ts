@@ -19,6 +19,7 @@ import { catalogTemplates } from "../src/catalog/catalogData";
 import {
   catalogFacets,
   clearCatalogState,
+  getFacetLabel,
   getFacetOptions,
   getMatchingCatalogTemplates,
   parseCatalogState,
@@ -861,6 +862,31 @@ describe("unified catalog query", () => {
       "Microsoft",
       "Community",
     ]);
+  });
+
+  test("shows the Azure service filter after Language with service names", () => {
+    const visibleKeys = catalogFacets
+      .filter((facet) => !facet.hidden)
+      .map((facet) => facet.key);
+    expect(visibleKeys.indexOf("services")).toBe(
+      visibleKeys.indexOf("languages") + 1,
+    );
+
+    const serviceFacet = catalogFacets.find(
+      (facet) => facet.key === "services",
+    );
+    if (!serviceFacet) {
+      throw new Error("Expected the service facet.");
+    }
+    expect(getFacetLabel(serviceFacet, "aca")).toBe("Azure Container Apps");
+    const options = getFacetOptions(catalogTemplates, serviceFacet);
+    const labels = options.map((value) => getFacetLabel(serviceFacet, value));
+    expect(options.filter((value, index) => labels[index] === value)).toEqual(
+      [],
+    );
+    expect(labels).toEqual(
+      [...labels].sort((left, right) => left.localeCompare(right)),
+    );
   });
 
   test("counts facet values in one pass while ignoring that facet", () => {

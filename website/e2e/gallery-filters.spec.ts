@@ -22,8 +22,18 @@ test.describe("Gallery Filtering", () => {
   });
 
   test("filter panel is visible with category headings", async ({ page }) => {
+    const filterPanel = page.getByLabel("Template filters");
+    await expect(filterPanel.locator("summary").first()).toContainText(
+      "Authored by",
+    );
+    await expect(
+      page.getByRole("checkbox", { name: /^Microsoft(?:\s|$)/ }),
+    ).toBeVisible();
     await expect(page.locator("summary", { hasText: "Language" })).toBeVisible();
     await expect(page.locator("summary", { hasText: "Framework" })).toBeVisible();
+    await expect(
+      page.locator("#catalog-iac-bicep"),
+    ).toBeHidden();
   });
 
   test("filter checkboxes show template counts", async ({ page }) => {

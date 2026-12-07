@@ -850,7 +850,10 @@ describe("unified catalog query", () => {
     expect(serializeCatalogState(state)).toBe("type=ai");
   });
 
-  test("lists Microsoft before Community in the authorship filter", () => {
+  test("shows Microsoft first at the top and keeps IaC collapsed", () => {
+    const visibleFacets = catalogFacets.filter(
+      (facet) => !facet.hidden,
+    );
     const authorshipFacet = catalogFacets.find(
       (facet) => facet.key === "authorship",
     );
@@ -858,10 +861,20 @@ describe("unified catalog query", () => {
       throw new Error("Expected the authorship facet.");
     }
 
+    const iacFacet = catalogFacets.find(
+      (facet) => facet.key === "iac",
+    );
+    if (!iacFacet) {
+      throw new Error("Expected the IaC facet.");
+    }
+
+    expect(visibleFacets[0]).toBe(authorshipFacet);
+    expect(authorshipFacet.open).toBe(true);
     expect(getFacetOptions(catalogTemplates, authorshipFacet)).toEqual([
       "Microsoft",
       "Community",
     ]);
+    expect(iacFacet.open).not.toBe(true);
   });
 
   test("shows the Azure service filter after Language with service names", () => {

@@ -10,6 +10,7 @@ import {
 import {
   canonicalizeCatalogTagId,
   getCatalogTagCompatibilityIds,
+  getCatalogTagMetadata,
 } from "./catalogTags";
 
 export type CatalogFacetKey =
@@ -86,22 +87,16 @@ export const catalogFacets: readonly CatalogFacet[] = [
     open: true,
   },
   { key: "languages", param: "language", label: "Language" },
+  {
+    key: "services",
+    param: "service",
+    label: "Azure service",
+  },
   { key: "frameworks", param: "framework", label: "Framework" },
   {
     key: "databases",
     param: "database",
     label: "Database / retrieval",
-  },
-  {
-    key: "services",
-    param: "service",
-    label: "Azure service",
-    labels: {
-      aca: "Azure Container Apps",
-      functions: "Azure Functions",
-      swa: "Azure Static Web Apps",
-    },
-    hidden: true,
   },
   { key: "iac", param: "iac", label: "Infrastructure as code" },
   {
@@ -172,7 +167,16 @@ function supportsLegacyTagCompatibility(
   );
 }
 export function getFacetLabel(facet: CatalogFacet, value: string): string {
-  return facet.labels?.[value] ?? value;
+  const label = facet.labels?.[value];
+  if (label !== undefined) {
+    return label;
+  }
+  // Service facet values are tag IDs (for example `aca`), so show the
+  // Azure product name instead of the raw ID.
+  if (facet.key === "services") {
+    return getCatalogTagMetadata(value)?.label ?? value;
+  }
+  return value;
 }
 
 export function getFacetOptions(
@@ -185,7 +189,9 @@ export function getFacetOptions(
         ...new Set(
           records.flatMap((template) => getValues(template, facet.key)),
         ),
-      ].sort((left, right) => left.localeCompare(right));
+      ].sort((left, right) =>
+        getFacetLabel(facet, left).localeCompare(getFacetLabel(facet, right)),
+      );
 }
 
 export function parseCatalogState(

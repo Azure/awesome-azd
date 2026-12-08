@@ -62,6 +62,13 @@ export type CatalogFacet = {
 
 export const catalogFacets: readonly CatalogFacet[] = [
   {
+    key: "authorship",
+    param: "authorship",
+    label: "Authored by",
+    values: ["Microsoft", "Community"],
+    open: true,
+  },
+  {
     key: "types",
     param: "type",
     label: "Template type",
@@ -99,12 +106,6 @@ export const catalogFacets: readonly CatalogFacet[] = [
     label: "Database / retrieval",
   },
   { key: "iac", param: "iac", label: "Infrastructure as code" },
-  {
-    key: "authorship",
-    param: "authorship",
-    label: "Authored by",
-    values: ["Microsoft", "Community"],
-  },
   {
     key: "legacyTags",
     param: "tags",

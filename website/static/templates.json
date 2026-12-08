@@ -5670,36 +5670,6 @@
     "screenshot": "/templates/images/content-processing-solution-accelerator-image.png"
   },
   {
-    "title": "Modernize your code with agents",
-    "description": "Accelerate the migration of legacy code to modern languages by leveraging a team of autonomous agents",
-    "preview": "./templates/images/Modernize-your-code-solution-accelerator-arch.png",
-    "authorUrl": "https://github.com/microsoft/Modernize-your-code-solution-accelerator",
-    "author": "Mark Taylor",
-    "source": "https://github.com/microsoft/Modernize-your-code-solution-accelerator",
-    "tags": ["aiapplication"],
-    "languages": ["python", "typescript"],
-    "frameworks": ["fastapi", "reactjs", "semantickernel"],
-    "azureServices": ["blobstorage", "openai", "aifoundry", "keyvault"],
-    "IaC": ["bicep"],
-    "id": "844b9db1-9c39-4d98-9c7a-f929d2ae9643",
-    "authors": [
-      "Mark Taylor",
-      "Francia Riesco",
-      "Travis Hilbert",
-      "Loren Henderson"
-    ],
-    "authorUrls": [
-      "https://github.com/microsoft/Modernize-your-code-solution-accelerator",
-      "https://github.com/microsoft/Modernize-your-code-solution-accelerator",
-      "https://github.com/microsoft/Modernize-your-code-solution-accelerator",
-      "https://github.com/microsoft/Modernize-your-code-solution-accelerator"
-    ],
-    "models": ["gpt4o"],
-    "appType": ["agent"],
-    "sampleType": "full_sample",
-    "architectureDiagram": "/templates/images/Modernize-your-code-solution-accelerator-arch.png"
-  },
-  {
     "title": "Chainlit Agent",
     "description": "Chainlit Agent: Intelligent Assistant with Azure AI Agent. With Frontend with chainlit and backend with fastapi. Using Azure AI Agent service for RAG pattern. ",
     "authorUrl": "https://github.com/zhenbzha/",

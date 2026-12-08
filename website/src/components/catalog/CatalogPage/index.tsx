@@ -22,7 +22,9 @@ import {
   Label,
   Option,
   SearchBox,
+  type SlotRenderFunction,
 } from "@fluentui/react-components";
+import { DismissRegular } from "@fluentui/react-icons";
 import type { CatalogListingTemplate } from "../../../catalog/catalogTypes";
 import {
   catalogFacets,
@@ -37,7 +39,10 @@ import {
   type CatalogSort,
   type CatalogState,
 } from "../../../catalog/catalogQuery";
-import { getAnalyticsData } from "../../../utils/analytics";
+import {
+  captureAnalyticsAction,
+  getAnalyticsData,
+} from "../../../utils/analytics";
 import {
   captureGalleryNavigationState,
   createTemplateDetailNavigationState,
@@ -128,6 +133,7 @@ export default function CatalogPage({
   const location = useLocation();
   const isBrowser = useIsBrowser();
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchSubmitRef = useRef<HTMLButtonElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
   const hydrationSafeSearch = isBrowser ? location.search : "";
   const state = useMemo(
@@ -201,6 +207,34 @@ export default function CatalogPage({
       unavailable: [],
     });
   }, [pushState, searchValue, state]);
+
+  const clearSearch = useCallback(() => {
+    setSearchValue("");
+    if (state.q) {
+      pushState({
+        ...state,
+        q: "",
+        page: 1,
+        unavailable: [],
+      });
+    }
+    window.setTimeout(() => searchInputRef.current?.focus(), 0);
+  }, [pushState, state]);
+
+  const renderClearSearchButton: SlotRenderFunction<
+    React.ComponentProps<"span">
+  > = (_Component, props) => (
+    <button
+      type="button"
+      className={`${props.className ?? ""} ${styles.searchDismissButton}`}
+      aria-label="Clear search"
+      tabIndex={props.tabIndex}
+      data-m={clearSearchAnalyticsProps["data-m"]}
+      onClick={clearSearch}
+    >
+      <DismissRegular aria-hidden="true" />
+    </button>
+  );
 
   const clearAll = useCallback(() => {
     setSearchValue("");
@@ -399,6 +433,7 @@ export default function CatalogPage({
                   role="search"
                   onSubmit={(event) => {
                     event.preventDefault();
+                    captureAnalyticsAction(searchSubmitRef.current);
                     submitSearch();
                   }}
                 >
@@ -415,26 +450,22 @@ export default function CatalogPage({
                     dismiss={
                       searchValue
                         ? {
-                            "aria-label": "Clear search",
-                            ...clearSearchAnalyticsProps,
+                            children: renderClearSearchButton,
                           }
                         : null
                     }
                     onChange={(_event, data) => {
-                      setSearchValue(data.value);
-                      if (!data.value && state.q) {
-                        pushState({
-                          ...state,
-                          q: "",
-                          page: 1,
-                          unavailable: [],
-                        });
+                      if (!data.value) {
+                        clearSearch();
+                        return;
                       }
+                      setSearchValue(data.value);
                     }}
                   />
-                  {/* Enter activates this default submit button, which oneDS click auto-capture records. */}
+                  {/* Enter activates this submit button; form submission captures its data-m payload. */}
                   {searchValue.trim() ? (
                     <button
+                      ref={searchSubmitRef}
                       type="submit"
                       hidden
                       data-m={getAnalyticsData(

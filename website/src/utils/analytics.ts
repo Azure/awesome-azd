@@ -5,8 +5,24 @@
 
 // Adobe Analytics reports `cN` as the link name (the click group) and `id` as
 // the content ID (the specific item clicked within that group).
+type AnalyticsClient = {
+  capturePageAction: (element: HTMLElement) => void;
+};
+
+let analyticsClient: AnalyticsClient | undefined;
+
 export function getAnalyticsData(group: string, id: string): string {
   return JSON.stringify({ id, cN: group });
+}
+
+export function setAnalyticsClient(client: AnalyticsClient | undefined): void {
+  analyticsClient = client;
+}
+
+export function captureAnalyticsAction(element: HTMLElement | null): void {
+  if (element !== null && analyticsClient !== undefined) {
+    analyticsClient.capturePageAction(element);
+  }
 }
 
 export function getTemplateAnalyticsId(

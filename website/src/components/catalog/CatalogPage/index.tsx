@@ -83,6 +83,9 @@ const catalogSortLabels: Record<CatalogSort, string> = {
   az: "Alphabetical (A - Z)",
   za: "Alphabetical (Z - A)",
 };
+const clearSearchAnalyticsProps = {
+  "data-m": getAnalyticsData("Remove Filter", "Search"),
+};
 
 function getPaginationItems(
   currentPage: number,
@@ -411,7 +414,10 @@ export default function CatalogPage({
                     autoComplete="off"
                     dismiss={
                       searchValue
-                        ? { "aria-label": "Clear search" }
+                        ? {
+                            "aria-label": "Clear search",
+                            ...clearSearchAnalyticsProps,
+                          }
                         : null
                     }
                     onChange={(_event, data) => {
@@ -426,6 +432,19 @@ export default function CatalogPage({
                       }
                     }}
                   />
+                  {/* Enter activates this default submit button, which oneDS click auto-capture records. */}
+                  {searchValue.trim() ? (
+                    <button
+                      type="submit"
+                      hidden
+                      data-m={getAnalyticsData(
+                        searchValue.trim(),
+                        "Search Button",
+                      )}
+                    >
+                      Search
+                    </button>
+                  ) : null}
                 </form>
                 <div className={styles.sortGroup}>
                   <Label
@@ -446,6 +465,7 @@ export default function CatalogPage({
                     aria-label="Sort by"
                     value={selectedSortLabel}
                     selectedOptions={[state.sort]}
+                    data-m={getAnalyticsData("Sort", "Sort menu")}
                     title="Most popular orders templates by GitHub stars, highest first. Templates without star data appear last. Latest follows the catalog's newest-first order."
                     onOptionSelect={(_event, data) => {
                       const sort =
@@ -462,7 +482,11 @@ export default function CatalogPage({
                     }}
                   >
                     {catalogSortOptions.map((option) => (
-                      <Option key={option.value} value={option.value}>
+                      <Option
+                        key={option.value}
+                        value={option.value}
+                        data-m={getAnalyticsData("Sort", option.label)}
+                      >
                         {option.label}
                       </Option>
                     ))}

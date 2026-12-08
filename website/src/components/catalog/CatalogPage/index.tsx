@@ -438,8 +438,8 @@ export default function CatalogPage({
                       type="submit"
                       hidden
                       data-m={getAnalyticsData(
-                        searchValue.trim(),
                         "Search Button",
+                        searchValue.trim(),
                       )}
                     >
                       Search

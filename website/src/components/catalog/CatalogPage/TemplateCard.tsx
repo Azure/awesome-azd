@@ -13,10 +13,7 @@ import {
   Star16Regular,
 } from "@fluentui/react-icons";
 import type { CatalogListingTemplate } from "../../../catalog/catalogTypes";
-import {
-  getAnalyticsData,
-  getTemplateAnalyticsId,
-} from "../../../utils/analytics";
+import { getAnalyticsData } from "../../../utils/analytics";
 import CopyAction from "../CopyAction";
 import { RepositoryStarCount } from "./RepositoryStarCount";
 import styles from "./styles.module.css";
@@ -68,10 +65,7 @@ export default function TemplateCard({
         to={detailUrl}
         aria-labelledby={headingId}
         data-template-title={template.title}
-        data-m={getAnalyticsData(
-          "Open Template",
-          getTemplateAnalyticsId("Template card", template.title),
-        )}
+        data-m={getAnalyticsData("Open Template", template.title)}
         onClick={(event) => {
           if (
             event.defaultPrevented ||
@@ -149,7 +143,7 @@ export default function TemplateCard({
           className={styles.copyCommand}
           analyticsData={getAnalyticsData(
             "Copy Button (azd init)",
-            getTemplateAnalyticsId("Template card", template.title),
+            template.title,
           )}
         >
           <CopyIcon />

@@ -6,8 +6,15 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@docusaurus/Link";
 import { useHistory, useLocation } from "@docusaurus/router";
-import { SearchBox } from "@fluentui/react-components";
-import { Open16Regular } from "@fluentui/react-icons";
+import {
+  SearchBox,
+  type SlotRenderFunction,
+} from "@fluentui/react-components";
+import { DismissRegular, Open16Regular } from "@fluentui/react-icons";
+import {
+  captureAnalyticsAction,
+  getAnalyticsData,
+} from "@site/src/utils/analytics";
 import { captureGalleryNavigationState } from "@site/src/utils/galleryNavigation";
 import { readSearchName, replaceSearchName } from "@site/src/utils/galleryQuery";
 import controlStyles from "../../GalleryControls/styles.module.css";
@@ -18,6 +25,8 @@ export function ExtensionSearchBox(): React.JSX.Element {
   const location = useLocation();
   const [value, setValue] = useState<string | null>(null);
   const valueRef = useRef("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchSubmitRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const searchValue = readSearchName(location.search);
@@ -36,16 +45,45 @@ export function ExtensionSearchBox(): React.JSX.Element {
     [history, location],
   );
 
+  const clearSearch = useCallback(() => {
+    valueRef.current = "";
+    setValue("");
+    if (readSearchName(location.search)) {
+      submitSearch("");
+    }
+    window.setTimeout(() => searchInputRef.current?.focus(), 0);
+  }, [location.search, submitSearch]);
+
+  const renderClearSearchButton: SlotRenderFunction<
+    React.ComponentProps<"span">
+  > = (_Component, props) => (
+    <button
+      type="button"
+      className={`${props.className ?? ""} ${styles.searchDismissButton}`}
+      aria-label="Clear search"
+      tabIndex={props.tabIndex}
+      onClick={clearSearch}
+    >
+      <DismissRegular aria-hidden="true" />
+    </button>
+  );
+  const searchAnalyticsValue = (value ?? "").trim();
+
   return (
     <form
       className={styles.searchForm}
       role="search"
       onSubmit={(event) => {
         event.preventDefault();
-        submitSearch(valueRef.current);
+        const query = valueRef.current.trim();
+        captureAnalyticsAction(searchSubmitRef.current);
+        valueRef.current = query;
+        setValue(query);
+        submitSearch(query);
       }}
     >
       <SearchBox
+        ref={searchInputRef}
         id="filterBar"
         className={controlStyles.search}
         appearance="outline"
@@ -54,15 +92,35 @@ export function ExtensionSearchBox(): React.JSX.Element {
         placeholder="Search extensions by name, capability, or author"
         aria-label="Search extensions"
         autoComplete="off"
-        dismiss={value ? { "aria-label": "Clear search" } : null}
+        dismiss={
+          value
+            ? {
+                children: renderClearSearchButton,
+              }
+            : null
+        }
         onChange={(_event, data) => {
+          if (!data.value) {
+            clearSearch();
+            return;
+          }
           valueRef.current = data.value;
           setValue(data.value);
-          if (!data.value && readSearchName(location.search)) {
-            submitSearch("");
-          }
         }}
       />
+      {searchAnalyticsValue ? (
+        <button
+          ref={searchSubmitRef}
+          type="submit"
+          hidden
+          data-m={getAnalyticsData(
+            "Search Button",
+            searchAnalyticsValue,
+          )}
+        >
+          Search
+        </button>
+      ) : null}
     </form>
   );
 }
@@ -83,6 +141,10 @@ export default function ExtensionGalleryHeader(): React.JSX.Element {
             target="_blank"
             rel="noopener noreferrer"
             className={styles.docsLink}
+            data-m={getAnalyticsData(
+              "Extension Documentation",
+              "Extension gallery",
+            )}
           >
             Explore extension docs
             <Open16Regular aria-hidden="true" />

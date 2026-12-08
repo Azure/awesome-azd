@@ -16,6 +16,7 @@ import { Tags, type TagType } from "../../../data/tags";
 import { captureGalleryNavigationState } from "../../../utils/galleryNavigation";
 import { getExtensionTags } from "../../../utils/galleryTags";
 import { clearSearchFilters } from "../../../utils/galleryQuery";
+import { getAnalyticsData } from "../../../utils/analytics";
 import controlStyles from "../../GalleryControls/styles.module.css";
 import ShowcaseTagSelect from "../ShowcaseTagSelect";
 import ExtensionFilterSection from "./ExtensionFilterSection";
@@ -87,6 +88,7 @@ export default function ExtensionFilters({
             appearance="transparent"
             size="small"
             className={controlStyles.clearAll}
+            data-m={getAnalyticsData("Clear All", "Extensions")}
             onClick={clearAll}
           >
             Clear all

@@ -11,7 +11,7 @@ type AnalyticsClient = {
 
 let analyticsClient: AnalyticsClient | undefined;
 
-export function getAnalyticsData(group: string, id: string): string {
+export function getAnalyticsData(group: string, id?: string): string {
   return JSON.stringify({ id, cN: group });
 }
 

@@ -88,10 +88,6 @@ const catalogSortLabels: Record<CatalogSort, string> = {
   az: "Alphabetical (A - Z)",
   za: "Alphabetical (Z - A)",
 };
-const clearSearchAnalyticsProps = {
-  "data-m": getAnalyticsData("Remove Filter", "Search"),
-};
-
 function getPaginationItems(
   currentPage: number,
   totalPages: number,
@@ -134,6 +130,7 @@ export default function CatalogPage({
   const isBrowser = useIsBrowser();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchSubmitRef = useRef<HTMLButtonElement>(null);
+  const sortSelectRef = useRef<HTMLButtonElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
   const hydrationSafeSearch = isBrowser ? location.search : "";
   const state = useMemo(
@@ -229,7 +226,6 @@ export default function CatalogPage({
       className={`${props.className ?? ""} ${styles.searchDismissButton}`}
       aria-label="Clear search"
       tabIndex={props.tabIndex}
-      data-m={clearSearchAnalyticsProps["data-m"]}
       onClick={clearSearch}
     >
       <DismissRegular aria-hidden="true" />
@@ -417,10 +413,7 @@ export default function CatalogPage({
                   <Link
                     className={styles.outlineButton}
                     to={startUrl}
-                    data-m={getAnalyticsData(
-                      "Start With My Own Code",
-                      "Catalog hero",
-                    )}
+                    data-m={getAnalyticsData("Start With My Own Code")}
                   >
                     Start with my own code
                   </Link>
@@ -499,14 +492,19 @@ export default function CatalogPage({
                     data-m={getAnalyticsData("Sort", "Sort menu")}
                     title="Most popular orders templates by GitHub stars, highest first. Templates without star data appear last. Latest follows the catalog's newest-first order."
                     onOptionSelect={(_event, data) => {
-                      const sort =
+                      const selectedOption =
                         catalogSortOptions.find(
                           (option) =>
                             option.value === data.optionValue,
-                        )?.value ?? "recommended";
+                        ) ?? catalogSortOptions[0];
+                      sortSelectRef.current?.setAttribute(
+                        "data-m",
+                        getAnalyticsData("Sort", selectedOption.label),
+                      );
+                      captureAnalyticsAction(sortSelectRef.current);
                       pushState({
                         ...state,
-                        sort,
+                        sort: selectedOption.value,
                         page: 1,
                         unavailable: [],
                       });
@@ -516,12 +514,19 @@ export default function CatalogPage({
                       <Option
                         key={option.value}
                         value={option.value}
-                        data-m={getAnalyticsData("Sort", option.label)}
                       >
                         {option.label}
                       </Option>
                     ))}
                   </Dropdown>
+                  <button
+                    ref={sortSelectRef}
+                    type="button"
+                    hidden
+                    data-m={getAnalyticsData("Sort", selectedSortLabel)}
+                  >
+                    Sort selection
+                  </button>
                 </div>
                 {state.unavailable.length > 0 ? (
                   <p className={styles.warning}>
@@ -568,7 +573,7 @@ export default function CatalogPage({
                       appearance="transparent"
                       size="small"
                       className={controlStyles.clearAll}
-                      data-m={getAnalyticsData("Clear Filters", "Filter panel")}
+                      data-m={getAnalyticsData("Clear All", "Templates")}
                       onClick={clearAll}
                     >
                       Clear all
@@ -606,7 +611,6 @@ export default function CatalogPage({
                         appearance="outline"
                         size="small"
                         shape="circular"
-                        data-m={getAnalyticsData("Remove Filter", "Search")}
                         onClick={() => {
                           setSearchValue("");
                           pushState({
@@ -673,10 +677,7 @@ export default function CatalogPage({
                         <Button
                           className={styles.button}
                           appearance="secondary"
-                          data-m={getAnalyticsData(
-                            "Clear Filters",
-                            "Empty results",
-                          )}
+                          data-m={getAnalyticsData("Clear All", "Templates")}
                           onClick={clearAll}
                         >
                           Clear search and filters
@@ -684,10 +685,7 @@ export default function CatalogPage({
                         <Link
                           className={`${styles.button} ${styles.blueButton}`}
                           to={startUrl}
-                          data-m={getAnalyticsData(
-                            "Start With My Own Code",
-                            "Empty results",
-                          )}
+                          data-m={getAnalyticsData("Start With My Own Code")}
                         >
                           Start with my own code
                         </Link>

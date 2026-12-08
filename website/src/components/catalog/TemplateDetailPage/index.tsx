@@ -326,7 +326,7 @@ function GetStartedCard({
           idleLabel={`Copy init command for ${template.title}`}
           copiedLabel={`Copied init command for ${template.title}`}
           className={styles.copyCommand}
-          analyticsData={getDetailAnalyticsData(
+          analyticsData={getAnalyticsData(
             "Copy Button (azd init)",
             template.title,
           )}

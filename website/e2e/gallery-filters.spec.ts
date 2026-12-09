@@ -50,7 +50,9 @@ test.describe("Gallery Filtering", () => {
     });
 
     await microsoft.check();
-    await expect(community).toHaveCount(0);
+    await expect(community).toBeVisible();
+    await expect(community).toBeDisabled();
+    await expect(community.locator("xpath=..")).toContainText("0");
     const microsoftCards = page.locator("[data-template-card]");
     await expect(microsoftCards.first()).toBeVisible();
     expect(
@@ -62,7 +64,9 @@ test.describe("Gallery Filtering", () => {
     await microsoft.uncheck();
     await expect(community).toBeVisible();
     await community.check();
-    await expect(microsoft).toHaveCount(0);
+    await expect(microsoft).toBeVisible();
+    await expect(microsoft).toBeDisabled();
+    await expect(microsoft.locator("xpath=..")).toContainText("0");
     const communityCards = page.locator("[data-template-card]");
     await expect(communityCards.first()).toBeVisible();
     expect(
@@ -72,7 +76,7 @@ test.describe("Gallery Filtering", () => {
     ).toBe(true);
   });
 
-  test("requires every selected tag and hides zero-result options", async ({
+  test("requires every selected tag and disables zero-result options", async ({
     page,
   }) => {
     await page
@@ -81,10 +85,17 @@ test.describe("Gallery Filtering", () => {
     await (await revealPythonFilter(page)).check();
     await page.locator("#catalog-types-ai").check();
 
-    await expect(
-      page.getByRole("checkbox", { name: /^Community(?:\s|$)/ }),
-    ).toHaveCount(0);
-    await expect(page.locator("#catalog-languages-java")).toHaveCount(0);
+    const community = page.getByRole("checkbox", {
+      name: /^Community(?:\s|$)/,
+    });
+    await expect(community).toBeVisible();
+    await expect(community).toBeDisabled();
+    await expect(community.locator("xpath=..")).toContainText("0");
+
+    const java = page.locator("#catalog-languages-java");
+    await expect(java).toBeVisible();
+    await expect(java).toBeDisabled();
+    await expect(java.locator("xpath=..")).toContainText("0");
 
     const cards = page.locator("[data-template-card]");
     await expect(cards.first()).toBeVisible();

@@ -19,6 +19,7 @@ type TemplateRecord = Record<string, unknown> & {
   source?: string;
   title?: string;
   templateType?: string;
+  extensionFramework?: string;
 };
 
 function getTagValues(
@@ -38,6 +39,10 @@ const galleryTemplates = (Templates as TemplateRecord[]).filter(
 describe("Template metadata", () => {
   test("uses exactly one authorship tag per template", () => {
     for (const template of Templates as TemplateRecord[]) {
+      if (template.extensionFramework === "Agent Framework") {
+        continue;
+      }
+
       const source = template.source ?? template.title ?? "unknown template";
       const tags = getTagValues(template, "tags");
       const authorshipTags = tags.filter((tag) =>
@@ -48,17 +53,6 @@ describe("Template metadata", () => {
         throw new Error(
           `${source} must contain exactly one of msft or community`,
         );
-      }
-    }
-  });
-
-  test("reserves the AI application tag for Microsoft templates", () => {
-    for (const template of Templates as TemplateRecord[]) {
-      const source = template.source ?? template.title ?? "unknown template";
-      const tags = getTagValues(template, "tags");
-
-      if (tags.includes("aiapplication") && !tags.includes("msft")) {
-        throw new Error(`${source} must pair aiapplication with msft`);
       }
     }
   });

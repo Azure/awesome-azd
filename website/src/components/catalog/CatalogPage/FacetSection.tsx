@@ -57,16 +57,11 @@ export default function FacetSection({
 
   const optionsWithCounts = useMemo(
     () =>
-      options
-        .map((value) => ({
-          value,
-          count: valueCounts.get(value) ?? 0,
-        }))
-        .filter(
-          ({ value, count }) =>
-            count > 0 || selected.includes(value),
-        ),
-    [options, selected, valueCounts],
+      options.map((value) => ({
+        value,
+        count: valueCounts.get(value) ?? 0,
+      })),
+    [options, valueCounts],
   );
 
   if (optionsWithCounts.length === 0) {
@@ -93,6 +88,7 @@ export default function FacetSection({
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, "-")}`;
           const checked = selected.includes(value);
+          const disabled = count === 0 && !checked;
 
           return (
             <Checkbox
@@ -103,6 +99,7 @@ export default function FacetSection({
                 checked ? controlStyles.filterOptionSelected : ""
               }`}
               checked={checked}
+              disabled={disabled}
               data-m={getAnalyticsData(
                 "Tags",
                 getFacetAnalyticsId(facet, value),

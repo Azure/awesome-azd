@@ -18,9 +18,11 @@ import {
   readUnknownSearchTags,
   readSearchAuthors,
 } from "@site/src/utils/galleryQuery";
-import { type TagType } from "@site/src/data/tags";
 import { unsortedExtensions } from "@site/src/data/extensions";
-import { getExtensionTags } from "@site/src/utils/galleryTags";
+import {
+  countExtensionTags,
+  type ExtensionTagCounts,
+} from "@site/src/utils/galleryTags";
 import styles from "./styles.module.css";
 import ExtensionResults from "../ExtensionResults";
 import ExtensionResultsToolbar from "../ExtensionResultsToolbar";
@@ -28,14 +30,13 @@ import { useLocation } from "@docusaurus/router";
 import { EXTENSION_SORT_OPTIONS } from "@site/src/utils/gallerySorting";
 import { getAnalyticsData } from "@site/src/utils/analytics";
 
-const extensionTags = [
-  ...new Set(unsortedExtensions.flatMap(getExtensionTags)),
-];
+const initialTagCounts = countExtensionTags(unsortedExtensions);
 
 export default function ExtensionGalleryPage(): React.JSX.Element {
   const isBrowser = useIsBrowser();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [activeTags, setActiveTags] = useState<TagType[]>(extensionTags);
+  const [tagCounts, setTagCounts] =
+    useState<ExtensionTagCounts>(initialTagCounts);
   const [selectedSortOptions, setSelectedSortOptions] = useState<string[]>([
     EXTENSION_SORT_OPTIONS[2],
   ]);
@@ -108,14 +109,14 @@ export default function ExtensionGalleryPage(): React.JSX.Element {
             data-testid="extension-filter-panel"
           >
             <ExtensionFilters
-              activeTags={activeTags}
+              tagCounts={tagCounts}
               location={extensionLocation}
               selectedTags={selectedTags}
             />
           </div>
           <div className={styles.card}>
             <ExtensionResults
-              setActiveTags={setActiveTags}
+              setTagCounts={setTagCounts}
               selectedTags={selectedTags}
               location={extensionLocation}
               selectedAuthors={selectedAuthors}

@@ -18,7 +18,6 @@ export default function ShowcaseTagSelect({
   label,
   tag,
   id,
-  activeTags,
   selectedTags,
   location,
   count,
@@ -26,12 +25,13 @@ export default function ShowcaseTagSelect({
   label: string;
   tag: TagType;
   id: string;
-  activeTags: TagType[];
   selectedTags: TagType[];
   location: Location;
-  count?: number;
+  count: number;
 }): React.JSX.Element {
   const history = useHistory();
+  const checked = selectedTags.includes(tag);
+  const disabled = count === 0 && !checked;
   const toggleTag = () => {
     const tags = readSearchTags(location.search);
     const newTags = toggleListItem(tags, tag);
@@ -53,9 +53,9 @@ export default function ShowcaseTagSelect({
     <Checkbox
       id={id}
       className={`${controlStyles.filterOption} ${
-        selectedTags.includes(tag)
-          ? controlStyles.filterOptionSelected
-          : ""
+        checked ? controlStyles.filterOptionSelected : ""
+      } ${
+        disabled ? controlStyles.filterOptionDisabled : ""
       }`}
       data-m={contentForAdobeAnalytics}
       onKeyDown={(event) => {
@@ -64,16 +64,14 @@ export default function ShowcaseTagSelect({
         }
       }}
       onChange={toggleTag}
-      checked={selectedTags.includes(tag)}
+      checked={checked}
       label={
         <>
           <span className={styles.labelText}>{label}</span>
-          {count !== undefined ? <small>{count}</small> : null}
+          <small>{count}</small>
         </>
       }
-      disabled={
-        !activeTags.includes(tag) && !selectedTags.includes(tag)
-      }
+      disabled={disabled}
     />
   );
 }

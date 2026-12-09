@@ -10,30 +10,25 @@ import {
 } from "@fluentui/react-components";
 import type { Location } from "history";
 import { Tags, type TagType } from "../../../data/tags";
+import type { ExtensionTagCounts } from "../../../utils/galleryTags";
 import ShowcaseTagSelect from "../ShowcaseTagSelect";
 import styles from "./styles.module.css";
 
 type ExtensionFilterSectionProps = {
   tags: TagType[];
-  activeTags: TagType[];
   selectedTags: TagType[];
   location: Location;
-  tagCounts?: Record<string, number>;
+  tagCounts: ExtensionTagCounts;
 };
 
 export default function ExtensionFilterSection({
   title,
   value,
   tags,
-  activeTags,
   selectedTags,
   location,
   tagCounts,
 }: ExtensionFilterSectionProps & { title: string; value: string }) {
-  const visibleTags = tags.filter(
-    (tag) => activeTags.includes(tag) || selectedTags.includes(tag),
-  );
-
   return (
     <AccordionItem value={value} className={styles.categoryItem}>
       <AccordionHeader
@@ -42,7 +37,7 @@ export default function ExtensionFilterSection({
       >
         <div className={styles.categoryTitle}>
           {title}
-          <span className={styles.filterCount}>{visibleTags.length}</span>
+          <span className={styles.filterCount}>{tags.length}</span>
         </div>
         <span
           aria-hidden="true"
@@ -51,16 +46,15 @@ export default function ExtensionFilterSection({
         />
       </AccordionHeader>
       <AccordionPanel className={styles.categoryPanel}>
-        {visibleTags.map((tag) => (
+        {tags.map((tag) => (
           <ShowcaseTagSelect
             key={`showcase_checkbox_key_${tag}`}
             id={`showcase_checkbox_id_${tag}`}
             tag={tag}
             label={Tags[tag].label}
-            activeTags={activeTags}
             selectedTags={selectedTags}
             location={location}
-            count={tagCounts?.[tag]}
+            count={tagCounts[tag] ?? 0}
           />
         ))}
       </AccordionPanel>

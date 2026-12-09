@@ -14,7 +14,10 @@ import type { Location } from "history";
 import { unsortedExtensions } from "../../../data/extensions";
 import { Tags, type TagType } from "../../../data/tags";
 import { captureGalleryNavigationState } from "../../../utils/galleryNavigation";
-import { getExtensionTags } from "../../../utils/galleryTags";
+import {
+  countExtensionTags,
+  type ExtensionTagCounts,
+} from "../../../utils/galleryTags";
 import { clearSearchFilters } from "../../../utils/galleryQuery";
 import { getAnalyticsData } from "../../../utils/analytics";
 import controlStyles from "../../GalleryControls/styles.module.css";
@@ -29,32 +32,26 @@ const hiddenExtensionTags = new Set<string>([
   "msft",
 ]);
 const sortedTags = (Object.keys(Tags) as TagType[]).sort();
-const tagCounts = unsortedExtensions.reduce<Record<string, number>>(
-  (counts, extension) => {
-    getExtensionTags(extension).forEach((tag) => {
-      counts[tag] = (counts[tag] ?? 0) + 1;
-    });
-    return counts;
-  },
-  {},
-);
+const allTagCounts = countExtensionTags(unsortedExtensions);
 const generalTags = sortedTags.filter(
   (tag) =>
     Tags[tag].type === undefined &&
     !hiddenExtensionTags.has(tag) &&
-    (tagCounts[tag] ?? 0) > 0,
+    (allTagCounts[tag] ?? 0) > 0,
 );
 const capabilityTags = sortedTags.filter(
-  (tag) => Tags[tag].type === "Extension Capability",
+  (tag) =>
+    Tags[tag].type === "Extension Capability" &&
+    (allTagCounts[tag] ?? 0) > 0,
 );
 const capabilitiesSectionId = "capabilities";
 
 export default function ExtensionFilters({
-  activeTags,
+  tagCounts,
   location,
   selectedTags,
 }: {
-  activeTags: TagType[];
+  tagCounts: ExtensionTagCounts;
   location: Location;
   selectedTags: TagType[];
 }) {
@@ -103,10 +100,9 @@ export default function ExtensionFilters({
               id={`showcase_checkbox_id_${tag}`}
               tag={tag}
               label={Tags[tag].label}
-              activeTags={activeTags}
               selectedTags={selectedTags}
               location={location}
-              count={tagCounts[tag]}
+              count={tagCounts[tag] ?? 0}
             />
           </div>
         ))}
@@ -116,7 +112,6 @@ export default function ExtensionFilters({
           title="Capabilities"
           value={capabilitiesSectionId}
           tags={capabilityTags}
-          activeTags={activeTags}
           selectedTags={selectedTags}
           location={location}
           tagCounts={tagCounts}

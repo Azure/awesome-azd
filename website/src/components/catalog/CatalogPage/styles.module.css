@@ -665,6 +665,14 @@
   border: 0;
 }
 
+.searchDismissButton {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+}
+
 @container template-results (max-width: 890px) {
   .templateGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

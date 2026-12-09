@@ -7,7 +7,9 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Checkbox } from "@fluentui/react-components";
 import { Sparkle16Regular } from "@fluentui/react-icons";
 import type { CatalogListingTemplate } from "../../../catalog/catalogTypes";
+import { getAnalyticsData } from "../../../utils/analytics";
 import {
+  getFacetAnalyticsId,
   getFacetLabel,
   getFacetOptions,
   type CatalogFacet,
@@ -101,6 +103,10 @@ export default function FacetSection({
                 checked ? controlStyles.filterOptionSelected : ""
               }`}
               checked={checked}
+              data-m={getAnalyticsData(
+                "Tags",
+                getFacetAnalyticsId(facet, value),
+              )}
               onChange={(_event, data) => {
                 onChange(facet.key, value, data.checked === true);
               }}

@@ -4,6 +4,7 @@
  */
 
 import { Button, Text } from "@fluentui/react-components";
+import { getAnalyticsData } from "@site/src/utils/analytics";
 import styles from "./styles.module.css";
 
 export default function ShowcasePagination({
@@ -45,6 +46,7 @@ export default function ShowcasePagination({
       <Button
         appearance="outline"
         disabled={currentPage === 1}
+        data-m={getAnalyticsData("Pagination", "Previous page")}
         onClick={() => onPageChange(currentPage - 1)}
       >
         Previous
@@ -67,6 +69,7 @@ export default function ShowcasePagination({
           <Button
             key={page}
             appearance={currentPage === page ? "primary" : "outline"}
+            data-m={getAnalyticsData("Pagination", `Page ${page}`)}
             onClick={() => onPageChange(Number(page))}
             className={styles.pageButton}
           >
@@ -78,6 +81,7 @@ export default function ShowcasePagination({
       <Button
         appearance="outline"
         disabled={currentPage === totalPages}
+        data-m={getAnalyticsData("Pagination", "Next page")}
         onClick={() => onPageChange(currentPage + 1)}
       >
         Next

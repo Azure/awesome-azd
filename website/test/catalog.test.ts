@@ -19,6 +19,7 @@ import { catalogTemplates } from "../src/catalog/catalogData";
 import {
   catalogFacets,
   clearCatalogState,
+  getFacetAnalyticsId,
   getFacetLabel,
   getFacetOptions,
   getMatchingCatalogTemplates,
@@ -1368,5 +1369,27 @@ describe("unified catalog query", () => {
       records[6].id,
       records[2].id,
     ]);
+  });
+});
+
+describe("catalog analytics ids", () => {
+  const facet = (key: string) =>
+    catalogFacets.find((candidate) => candidate.key === key)!;
+
+  test("maps facet values to historical Adobe tag ids", () => {
+    expect(getFacetAnalyticsId(facet("languages"), ".NET/C#")).toBe(
+      "dotnetCsharp",
+    );
+    expect(
+      getFacetAnalyticsId(facet("databases"), "Azure Database for PostgreSQL"),
+    ).toBe("azuredb-postgreSQL");
+    expect(getFacetAnalyticsId(facet("authorship"), "Microsoft")).toBe("msft");
+    expect(getFacetAnalyticsId(facet("authorship"), "Community")).toBe(
+      "community",
+    );
+    expect(getFacetAnalyticsId(facet("types"), "ai")).toBe("aicollection");
+    expect(getFacetAnalyticsId(facet("tasks"), "Build a web app")).toBe(
+      "Build a web app",
+    );
   });
 });

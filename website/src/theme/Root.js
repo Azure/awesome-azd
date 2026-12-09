@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { CookieConsentContext } from "../components/CookieConsentContext";
 import FluentSsrProvider from "../components/SiteFluentProvider/FluentSsrProvider";
+import { setAnalyticsClient } from "../utils/analytics";
 
 const telemetryInit = (onConsentReady = () => {}) => {
   const SET = "set";
   const RESET = "reset";
   var siteConsent = null;
   var disposed = false;
+  setAnalyticsClient(undefined);
 
   function onConsentChanged(categoryPreferences) {
     if (disposed) return;
@@ -174,6 +176,7 @@ const telemetryInit = (onConsentReady = () => {}) => {
       },
     };
     analytics.initialize(config, []);
+    setAnalyticsClient(analytics);
   } else {
     // oneDS is undefined — most commonly because an ad blocker prevented
     // ms.analytics-web from loading. Surface a hint to the user.

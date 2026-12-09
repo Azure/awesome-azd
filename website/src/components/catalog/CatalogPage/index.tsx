@@ -22,11 +22,14 @@ import {
   Label,
   Option,
   SearchBox,
+  type SlotRenderFunction,
 } from "@fluentui/react-components";
+import { DismissRegular } from "@fluentui/react-icons";
 import type { CatalogListingTemplate } from "../../../catalog/catalogTypes";
 import {
   catalogFacets,
   clearCatalogState,
+  getFacetAnalyticsId,
   getFacetLabel,
   parseCatalogState,
   queryCatalog,
@@ -36,6 +39,11 @@ import {
   type CatalogSort,
   type CatalogState,
 } from "../../../catalog/catalogQuery";
+import {
+  captureAnalyticsAction,
+  getAnalyticsData,
+  getAnalyticsId,
+} from "../../../utils/analytics";
 import {
   captureGalleryNavigationState,
   createTemplateDetailNavigationState,
@@ -81,7 +89,6 @@ const catalogSortLabels: Record<CatalogSort, string> = {
   az: "Alphabetical (A - Z)",
   za: "Alphabetical (Z - A)",
 };
-
 function getPaginationItems(
   currentPage: number,
   totalPages: number,
@@ -123,6 +130,8 @@ export default function CatalogPage({
   const location = useLocation();
   const isBrowser = useIsBrowser();
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchSubmitRef = useRef<HTMLButtonElement>(null);
+  const sortSelectRef = useRef<HTMLButtonElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
   const hydrationSafeSearch = isBrowser ? location.search : "";
   const state = useMemo(
@@ -196,6 +205,34 @@ export default function CatalogPage({
       unavailable: [],
     });
   }, [pushState, searchValue, state]);
+
+  const clearSearch = useCallback(() => {
+    setSearchValue("");
+    if (state.q) {
+      pushState({
+        ...state,
+        q: "",
+        page: 1,
+        unavailable: [],
+      });
+    }
+    window.setTimeout(() => searchInputRef.current?.focus(), 0);
+  }, [pushState, state]);
+
+  const renderClearSearchButton: SlotRenderFunction<
+    React.ComponentProps<"span">
+  > = (_Component, props) => (
+    <button
+      type="button"
+      className={`${props.className ?? ""} ${styles.searchDismissButton}`}
+      aria-label="Clear search"
+      tabIndex={props.tabIndex}
+      data-m={getAnalyticsId("Templates")}
+      onClick={clearSearch}
+    >
+      <DismissRegular aria-hidden="true" />
+    </button>
+  );
 
   const clearAll = useCallback(() => {
     setSearchValue("");
@@ -375,7 +412,11 @@ export default function CatalogPage({
                 </div>
                 <div className={styles.heroAction}>
                   <p>Have your own code, or starting from scratch?</p>
-                  <Link className={styles.outlineButton} to={startUrl}>
+                  <Link
+                    className={styles.outlineButton}
+                    to={startUrl}
+                    data-m={getAnalyticsData("Start With My Own Code")}
+                  >
                     Start with my own code
                   </Link>
                 </div>
@@ -387,6 +428,7 @@ export default function CatalogPage({
                   role="search"
                   onSubmit={(event) => {
                     event.preventDefault();
+                    captureAnalyticsAction(searchSubmitRef.current);
                     submitSearch();
                   }}
                 >
@@ -402,21 +444,33 @@ export default function CatalogPage({
                     autoComplete="off"
                     dismiss={
                       searchValue
-                        ? { "aria-label": "Clear search" }
+                        ? {
+                            children: renderClearSearchButton,
+                          }
                         : null
                     }
                     onChange={(_event, data) => {
-                      setSearchValue(data.value);
-                      if (!data.value && state.q) {
-                        pushState({
-                          ...state,
-                          q: "",
-                          page: 1,
-                          unavailable: [],
-                        });
+                      if (!data.value) {
+                        clearSearch();
+                        return;
                       }
+                      setSearchValue(data.value);
                     }}
                   />
+                  {/* Enter activates this submit button; form submission captures its data-m payload. */}
+                  {searchValue.trim() ? (
+                    <button
+                      ref={searchSubmitRef}
+                      type="submit"
+                      hidden
+                      data-m={getAnalyticsData(
+                        "Search Button",
+                        searchValue.trim(),
+                      )}
+                    >
+                      Search
+                    </button>
+                  ) : null}
                 </form>
                 <div className={styles.sortGroup}>
                   <Label
@@ -437,27 +491,44 @@ export default function CatalogPage({
                     aria-label="Sort by"
                     value={selectedSortLabel}
                     selectedOptions={[state.sort]}
+                    data-m={getAnalyticsData("Sort", "Sort menu")}
                     title="Most popular orders templates by GitHub stars, highest first. Templates without star data appear last. Latest follows the catalog's newest-first order."
                     onOptionSelect={(_event, data) => {
-                      const sort =
+                      const selectedOption =
                         catalogSortOptions.find(
                           (option) =>
                             option.value === data.optionValue,
-                        )?.value ?? "recommended";
+                        ) ?? catalogSortOptions[0];
+                      sortSelectRef.current?.setAttribute(
+                        "data-m",
+                        getAnalyticsData("Sort", selectedOption.label),
+                      );
+                      captureAnalyticsAction(sortSelectRef.current);
                       pushState({
                         ...state,
-                        sort,
+                        sort: selectedOption.value,
                         page: 1,
                         unavailable: [],
                       });
                     }}
                   >
                     {catalogSortOptions.map((option) => (
-                      <Option key={option.value} value={option.value}>
+                      <Option
+                        key={option.value}
+                        value={option.value}
+                      >
                         {option.label}
                       </Option>
                     ))}
                   </Dropdown>
+                  <button
+                    ref={sortSelectRef}
+                    type="button"
+                    hidden
+                    data-m={getAnalyticsData("Sort", selectedSortLabel)}
+                  >
+                    Sort selection
+                  </button>
                 </div>
                 {state.unavailable.length > 0 ? (
                   <p className={styles.warning}>
@@ -482,6 +553,7 @@ export default function CatalogPage({
                 size="small"
                 aria-controls="catalog-filters"
                 aria-expanded={mobileFiltersOpen}
+                data-m={getAnalyticsData("Filters", "Mobile filters toggle")}
                 onClick={() => {
                   setMobileFiltersOpen((open) => !open);
                 }}
@@ -503,6 +575,7 @@ export default function CatalogPage({
                       appearance="transparent"
                       size="small"
                       className={controlStyles.clearAll}
+                      data-m={getAnalyticsData("Clear All", "Templates")}
                       onClick={clearAll}
                     >
                       Clear all
@@ -560,6 +633,10 @@ export default function CatalogPage({
                           appearance="outline"
                           size="small"
                           shape="circular"
+                          data-m={getAnalyticsData(
+                            "Remove Filter",
+                            getFacetAnalyticsId(facet, value),
+                          )}
                           onClick={() => {
                             pushState({
                               ...state,
@@ -602,6 +679,7 @@ export default function CatalogPage({
                         <Button
                           className={styles.button}
                           appearance="secondary"
+                          data-m={getAnalyticsData("Clear All", "Templates")}
                           onClick={clearAll}
                         >
                           Clear search and filters
@@ -609,6 +687,7 @@ export default function CatalogPage({
                         <Link
                           className={`${styles.button} ${styles.blueButton}`}
                           to={startUrl}
+                          data-m={getAnalyticsData("Start With My Own Code")}
                         >
                           Start with my own code
                         </Link>
@@ -627,6 +706,10 @@ export default function CatalogPage({
                           size="small"
                           aria-label="Previous page"
                           disabled={safeCurrentPage === 1}
+                          data-m={getAnalyticsData(
+                            "Pagination",
+                            "Previous page",
+                          )}
                           onClick={() => changePage(safeCurrentPage - 1)}
                         >
                           ←
@@ -643,6 +726,10 @@ export default function CatalogPage({
                               aria-current={
                                 item === safeCurrentPage ? "page" : undefined
                               }
+                              data-m={getAnalyticsData(
+                                "Pagination",
+                                `Page ${item}`,
+                              )}
                               onClick={() => changePage(item)}
                             >
                               {item}
@@ -658,6 +745,7 @@ export default function CatalogPage({
                           size="small"
                           aria-label="Next page"
                           disabled={safeCurrentPage === totalPages}
+                          data-m={getAnalyticsData("Pagination", "Next page")}
                           onClick={() => changePage(safeCurrentPage + 1)}
                         >
                           →
@@ -683,8 +771,24 @@ export default function CatalogPage({
                 </small>
               </div>
               <div className={styles.agentActions}>
-                <a href={llmsUrl}>View llms.txt</a>
-                <a href={catalogJsonUrl}>Catalog JSON</a>
+                <a
+                  href={llmsUrl}
+                  data-m={getAnalyticsData(
+                    "Coding Agent Resources",
+                    "llms.txt",
+                  )}
+                >
+                  View llms.txt
+                </a>
+                <a
+                  href={catalogJsonUrl}
+                  data-m={getAnalyticsData(
+                    "Coding Agent Resources",
+                    "Catalog JSON",
+                  )}
+                >
+                  Catalog JSON
+                </a>
               </div>
             </section>
           </main>

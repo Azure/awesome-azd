@@ -12,6 +12,10 @@ import {
   type DropdownProps,
 } from "@fluentui/react-components";
 import { EXTENSION_SORT_OPTIONS } from "@site/src/utils/gallerySorting";
+import {
+  captureAnalyticsAction,
+  getAnalyticsData,
+} from "@site/src/utils/analytics";
 import controlStyles from "../../GalleryControls/styles.module.css";
 import { ExtensionSearchBox } from "../ExtensionGalleryHeader";
 import styles from "./styles.module.css";
@@ -56,6 +60,20 @@ export default function ExtensionResultsToolbar({
 }): React.JSX.Element {
   const selectedSort =
     selectedSortOptions[0] ?? EXTENSION_SORT_OPTIONS[2];
+  const sortSelectRef = React.useRef<HTMLButtonElement>(null);
+  const handleSortSelect: NonNullable<DropdownProps["onOptionSelect"]> = (
+    event,
+    data,
+  ) => {
+    const selectedOption =
+      data.selectedOptions[0] ?? EXTENSION_SORT_OPTIONS[2];
+    sortSelectRef.current?.setAttribute(
+      "data-m",
+      getAnalyticsData("Sort", selectedOption),
+    );
+    captureAnalyticsAction(sortSelectRef.current);
+    onSortSelect(event, data);
+  };
 
   return (
     <div className={styles.discoveryBar}>
@@ -79,12 +97,20 @@ export default function ExtensionResultsToolbar({
           selectedOptions={[selectedSort]}
           value={selectedSort}
           aria-labelledby="extension-sort-label"
-          onOptionSelect={onSortSelect}
+          onOptionSelect={handleSortSelect}
         >
           {EXTENSION_SORT_OPTIONS.map((option) => (
             <Option key={option}>{option}</Option>
           ))}
         </Dropdown>
+        <button
+          ref={sortSelectRef}
+          type="button"
+          hidden
+          data-m={getAnalyticsData("Sort", selectedSort)}
+        >
+          Sort selection
+        </button>
       </div>
     </div>
   );

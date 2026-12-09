@@ -15,6 +15,7 @@ import {
   readSearchAuthors,
   replaceSearchAuthors,
 } from "@site/src/utils/galleryQuery";
+import { getAnalyticsData } from "@site/src/utils/analytics";
 import controlStyles from "../../GalleryControls/styles.module.css";
 
 export default function ShowcaseAppliedFilters({
@@ -65,6 +66,7 @@ export default function ShowcaseAppliedFilters({
             appearance="outline"
             size="small"
             shape="circular"
+            data-m={getAnalyticsData("Remove Filter", tag)}
             onClick={() => {
               toggleTag(tag);
             }}
@@ -83,6 +85,7 @@ export default function ShowcaseAppliedFilters({
             appearance="outline"
             size="small"
             shape="circular"
+            data-m={getAnalyticsData("Remove Filter", author)}
             onClick={() => {
               toggleAuthor(author);
             }}

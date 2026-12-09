@@ -4,6 +4,7 @@
  */
 
 import { Button } from "@fluentui/react-components";
+import { getAnalyticsData } from "@site/src/utils/analytics";
 import styles from "./styles.module.css";
 
 export default function ShowcaseEmptyResult({
@@ -19,7 +20,14 @@ export default function ShowcaseEmptyResult({
     <div id={id} className={styles.emptyResult}>
       <h2>No matching {itemLabel}</h2>
       <p>Try different keywords or filters.</p>
-      <Button appearance="secondary" onClick={onClear}>
+      <Button
+        appearance="secondary"
+        data-m={getAnalyticsData(
+          "Clear All",
+          itemLabel === "templates" ? "Templates" : "Extensions",
+        )}
+        onClick={onClear}
+      >
         Clear search and filters
       </Button>
     </div>

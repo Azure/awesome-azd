@@ -177,33 +177,38 @@ function expectSanitizedImage(filePath: string): void {
 
 describe("privacy-safe AI catalog metadata", () => {
   const records = templates as JsonObject[];
-  const aiRecords = records.filter(
-    (record) =>
-      Array.isArray(record.tags) &&
-      record.tags.includes("aiapplication"),
+  const overlapSources = aiAppTemplateOverlap.map(normalizeSource);
+  const overlapSourceSet = new Set(overlapSources);
+  const reviewedAiRecords = records.filter((record) =>
+    overlapSourceSet.has(normalizeSource(String(record.source))),
   );
 
   test("preserves every reviewed AI migration overlap", () => {
     expect(
-      aiRecords.filter((record) => record.templateType !== undefined),
+      reviewedAiRecords.filter((record) => record.templateType !== undefined),
     ).toEqual([]);
-    const aiSources = new Set(
-      aiRecords.map((record) => normalizeSource(String(record.source))),
+    const reviewedSources = new Set(
+      reviewedAiRecords.map((record) =>
+        normalizeSource(String(record.source)),
+      ),
     );
-    const overlapSources = aiAppTemplateOverlap.map(normalizeSource);
 
-    expect(aiRecords.length).toBeGreaterThanOrEqual(overlapSources.length);
     expect(new Set(overlapSources).size).toBe(overlapSources.length);
+    expect(reviewedAiRecords).toHaveLength(overlapSources.length);
     expect(
-      overlapSources.filter((source) => !aiSources.has(source)),
+      overlapSources.filter((source) => !reviewedSources.has(source)),
     ).toEqual([]);
+    for (const record of reviewedAiRecords) {
+      const tags = expectStringArray(record.tags, "tags");
+      expect(tags.includes("aiapplication")).toBe(tags.includes("msft"));
+    }
     expect(
       records.filter((record) => record.aiMetadata !== undefined),
     ).toHaveLength(0);
   });
 
   test("allows only reviewed public fields and no email-shaped data", () => {
-    for (const record of aiRecords) {
+    for (const record of reviewedAiRecords) {
       const source = String(record.source);
       expect(
         Object.keys(record).every((key) => allowedAiRecordKeys.has(key)),
@@ -241,7 +246,7 @@ describe("privacy-safe AI catalog metadata", () => {
   test("uses unique GitHub sources and allowlisted public URLs", () => {
     const sourceSet = new Set<string>();
     const routeSourceSet = new Set<string>();
-    for (const record of aiRecords) {
+    for (const record of reviewedAiRecords) {
       const source = String(record.source);
       const url = new URL(source);
       expect(url.protocol).toBe("https:");
@@ -275,7 +280,7 @@ describe("privacy-safe AI catalog metadata", () => {
 
   test("references local, metadata-free catalog images", () => {
     const assetPaths = new Set<string>();
-    for (const record of aiRecords) {
+    for (const record of reviewedAiRecords) {
       for (const field of ["architectureDiagram", "screenshot"] as const) {
         const asset = record[field];
         if (asset === undefined) {

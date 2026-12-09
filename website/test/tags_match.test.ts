@@ -52,6 +52,17 @@ describe("Template metadata", () => {
     }
   });
 
+  test("reserves the AI application tag for Microsoft templates", () => {
+    for (const template of Templates as TemplateRecord[]) {
+      const source = template.source ?? template.title ?? "unknown template";
+      const tags = getTagValues(template, "tags");
+
+      if (tags.includes("aiapplication") && !tags.includes("msft")) {
+        throw new Error(`${source} must pair aiapplication with msft`);
+      }
+    }
+  });
+
   test("defines every catalog tag", () => {
     const usedTags = new Set<string>();
     for (const template of galleryTemplates) {

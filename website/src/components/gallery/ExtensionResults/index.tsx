@@ -17,7 +17,10 @@ import { useHistory } from "@docusaurus/router";
 import type { Location } from "history";
 import { filterExtensions } from "@site/src/utils/galleryFiltering";
 import { getSortedExtensions } from "@site/src/utils/gallerySorting";
-import { getExtensionTags } from "@site/src/utils/galleryTags";
+import {
+  countExtensionTags,
+  type ExtensionTagCounts,
+} from "@site/src/utils/galleryTags";
 import {
   captureGalleryNavigationState,
   restoreGalleryNavigationState,
@@ -33,13 +36,13 @@ import styles from "./styles.module.css";
 const extensionPageSize = 20;
 
 export default function ExtensionResults({
-  setActiveTags,
+  setTagCounts,
   selectedTags,
   location,
   selectedAuthors,
   selectedSortOptions,
 }: {
-  setActiveTags: React.Dispatch<React.SetStateAction<TagType[]>>;
+  setTagCounts: React.Dispatch<React.SetStateAction<ExtensionTagCounts>>;
   selectedTags: TagType[];
   location: Location & { state?: GalleryNavigationState | null; search: string };
   selectedAuthors: string[];
@@ -97,12 +100,8 @@ export default function ExtensionResults({
   const endIndex = startIndex + extensionPageSize;
 
   useEffect(() => {
-    const unionTags = new Set<TagType>();
-    matchingExtensions.forEach((extension) => {
-      getExtensionTags(extension).forEach((tag) => unionTags.add(tag));
-    });
-    setActiveTags(Array.from(unionTags));
-  }, [matchingExtensions, setActiveTags]);
+    setTagCounts(countExtensionTags(matchingExtensions));
+  }, [matchingExtensions, setTagCounts]);
 
   return (
     <>

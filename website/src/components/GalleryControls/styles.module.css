@@ -106,6 +106,12 @@
   font-weight: 600;
 }
 
+.filterOptionDisabled.filterOptionDisabled {
+  color: var(--colorNeutralForegroundDisabled, #bdbdbd);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .filterOption small {
   flex-shrink: 0;
   padding-left: 6px;

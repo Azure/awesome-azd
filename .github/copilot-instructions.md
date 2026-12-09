@@ -85,6 +85,11 @@ The template gallery is driven by:
 - `website/src/components/gallery/` - Extension gallery UI
 - `website/static/templates/images/` - Template preview images
 
+### Catalog Filter Behavior
+
+- Combine every selected filter with AND semantics, including multiple selections within one facet.
+- Keep unselected zero-result options visible with count `0` and disabled. Keep selected zero-result options enabled so users can remove them.
+
 ### Template Requirements
 
 Templates must meet these standards to be included in the collection:
@@ -214,7 +219,8 @@ If the PR makes changes to `website/static/templates.json`, perform the followin
 2. **Do not add the "new" tag**: Do not add `"new"` to a template's `tags` array, including newly added or featured templates.
 
    - **Verify AI Application Metadata**:
-     - Use `"aiapplication"` only for Microsoft-authored templates (those tagged `"msft"`); do not use it for community templates.
+     - Use `"aiapplication"` only for templates reviewed for the Microsoft-curated AI application catalog; pair it with the correct `"msft"` or `"community"` authorship tag.
+     - Extension template records (`"templateType"` starts with `"extension."`) do not require an authorship tag.
      - Do not add the legacy `"aicollection"` value to template metadata. It is accepted only as a backwards-compatible catalog URL alias.
      - Run `npm test` to validate AI metadata, canonical aliases, and duplicate tags.
 

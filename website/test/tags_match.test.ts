@@ -36,6 +36,22 @@ const galleryTemplates = (Templates as TemplateRecord[]).filter(
 );
 
 describe("Template metadata", () => {
+  test("uses exactly one authorship tag per template", () => {
+    for (const template of galleryTemplates) {
+      const source = template.source ?? template.title ?? "unknown template";
+      const tags = getTagValues(template, "tags");
+      const authorshipTags = tags.filter((tag) =>
+        ["msft", "community"].includes(tag),
+      );
+
+      if (authorshipTags.length !== 1) {
+        throw new Error(
+          `${source} must contain exactly one of msft or community`,
+        );
+      }
+    }
+  });
+
   test("defines every catalog tag", () => {
     const usedTags = new Set<string>();
     for (const template of galleryTemplates) {

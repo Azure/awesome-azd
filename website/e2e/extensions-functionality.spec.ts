@@ -169,6 +169,17 @@ test.describe("Extension gallery functionality", () => {
       page.getByRole("link", { name: "Concurx", exact: true }),
     ).toBeVisible();
 
+    const filterPanel = page.getByTestId("extension-filter-panel");
+    const zeroOptions = filterPanel.locator(".fui-Checkbox").filter({
+      has: page.locator("small", { hasText: /^0$/ }),
+    });
+    await expect.poll(() => zeroOptions.count()).toBeGreaterThan(0);
+    const unavailableOption = zeroOptions.first();
+    const unavailableCheckbox =
+      unavailableOption.getByRole("checkbox");
+    await expect(unavailableCheckbox).toBeDisabled();
+    await expect(unavailableOption).toHaveCSS("opacity", "0.55");
+
     await page.getByRole("button", { name: "Clear search" }).click();
     await expect(page).not.toHaveURL(/[?&]name=/);
     await expect.poll(() => resultCount(page)).toBe(extensions.length);

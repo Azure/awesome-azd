@@ -903,7 +903,7 @@ describe("unified catalog query", () => {
     );
   });
 
-  test("counts facet values in one pass while ignoring that facet", () => {
+  test("counts facet values within the current AND-matched results", () => {
     const languageFacet = catalogFacets.find(
       (facet) => facet.key === "languages",
     );
@@ -919,7 +919,9 @@ describe("unified catalog query", () => {
     const counts = queryResult.facetCounts.get(languageFacet.key);
     const expectedTypeScriptCount = catalogTemplates.filter(
       (template) =>
-        template.isAi && template.languages.includes("TypeScript"),
+        template.isAi &&
+        template.languages.includes("Python") &&
+        template.languages.includes("TypeScript"),
     ).length;
 
     expect(counts?.get("TypeScript")).toBe(expectedTypeScriptCount);
@@ -1049,7 +1051,7 @@ describe("unified catalog query", () => {
     }
   });
 
-  test("preserves OR semantics for migrated multi-select filters", () => {
+  test("uses AND semantics for migrated multi-select filters", () => {
     const prometheusState = parseCatalogState(
       "?database=Prometheus",
       catalogTemplates,
@@ -1062,17 +1064,18 @@ describe("unified catalog query", () => {
       "?database=Prometheus,MongoDB",
       catalogTemplates,
     );
-    const expectedSources = [
-      ...new Set(
-        [
-          ...getMatchingCatalogTemplates(
-            catalogTemplates,
-            prometheusState,
-          ),
-          ...getMatchingCatalogTemplates(catalogTemplates, mongoState),
-        ].map((template) => template.normalizedSource),
+    const prometheusSources = new Set(
+      getMatchingCatalogTemplates(catalogTemplates, prometheusState).map(
+        (template) => template.normalizedSource,
       ),
-    ].sort();
+    );
+    const expectedSources = getMatchingCatalogTemplates(
+      catalogTemplates,
+      mongoState,
+    )
+      .map((template) => template.normalizedSource)
+      .filter((source) => prometheusSources.has(source))
+      .sort();
     const matchingSources = getMatchingCatalogTemplates(
       catalogTemplates,
       combinedState,
@@ -1089,6 +1092,43 @@ describe("unified catalog query", () => {
     expect(serializeCatalogState(combinedState)).toBe(
       "database=Prometheus%2CMongoDB",
     );
+  });
+
+  test("requires all selected authorship and cross-facet values", () => {
+    const conflictingAuthorship = parseCatalogState(
+      "?authorship=Microsoft,Community",
+      catalogTemplates,
+    );
+    expect(
+      getMatchingCatalogTemplates(
+        catalogTemplates,
+        conflictingAuthorship,
+      ),
+    ).toEqual([]);
+
+    const state = parseCatalogState(
+      "?authorship=Microsoft&language=Python&type=ai",
+      catalogTemplates,
+    );
+    const queryResult = queryCatalog(catalogTemplates, state);
+
+    expect(queryResult.templates.length).toBeGreaterThan(0);
+    expect(
+      queryResult.templates.every(
+        (template) =>
+          template.authorship === "Microsoft" &&
+          template.languages.includes("Python") &&
+          template.isAi,
+      ),
+    ).toBe(true);
+    expect(
+      queryResult.facetCounts
+        .get("authorship")
+        ?.get("Community") ?? 0,
+    ).toBe(0);
+    expect(
+      queryResult.facetCounts.get("languages")?.get("Java") ?? 0,
+    ).toBe(0);
   });
 
   test("filters templates by every reviewed use case", () => {

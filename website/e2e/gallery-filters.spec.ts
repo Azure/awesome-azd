@@ -41,6 +41,64 @@ test.describe("Gallery Filtering", () => {
     await expect(pythonCheckbox.locator("xpath=..")).toContainText(/\d+/);
   });
 
+  test("uses AND matching for authorship filters", async ({ page }) => {
+    const microsoft = page.getByRole("checkbox", {
+      name: /^Microsoft(?:\s|$)/,
+    });
+    const community = page.getByRole("checkbox", {
+      name: /^Community(?:\s|$)/,
+    });
+
+    await microsoft.check();
+    await expect(community).toHaveCount(0);
+    const microsoftCards = page.locator("[data-template-card]");
+    await expect(microsoftCards.first()).toBeVisible();
+    expect(
+      (await microsoftCards.allTextContents()).every((text) =>
+        text.includes("Microsoft Authored"),
+      ),
+    ).toBe(true);
+
+    await microsoft.uncheck();
+    await expect(community).toBeVisible();
+    await community.check();
+    await expect(microsoft).toHaveCount(0);
+    const communityCards = page.locator("[data-template-card]");
+    await expect(communityCards.first()).toBeVisible();
+    expect(
+      (await communityCards.allTextContents()).every((text) =>
+        text.includes("Community Authored"),
+      ),
+    ).toBe(true);
+  });
+
+  test("requires every selected tag and hides zero-result options", async ({
+    page,
+  }) => {
+    await page
+      .getByRole("checkbox", { name: /^Microsoft(?:\s|$)/ })
+      .check();
+    await (await revealPythonFilter(page)).check();
+    await page.locator("#catalog-types-ai").check();
+
+    await expect(
+      page.getByRole("checkbox", { name: /^Community(?:\s|$)/ }),
+    ).toHaveCount(0);
+    await expect(page.locator("#catalog-languages-java")).toHaveCount(0);
+
+    const cards = page.locator("[data-template-card]");
+    await expect(cards.first()).toBeVisible();
+    const count = await cards.count();
+    for (let index = 0; index < count; index += 1) {
+      const card = cards.nth(index);
+      await expect(card).toContainText("Microsoft Authored");
+      await expect(card.locator("[data-template-tags]")).toContainText(
+        "Python",
+      );
+      await expect(card.locator('[title="AI application"]')).toHaveCount(1);
+    }
+  });
+
   test("New metadata is not exposed as a filter", async ({ page }) => {
     const initialStatus = await resultsStatus(page).textContent();
 

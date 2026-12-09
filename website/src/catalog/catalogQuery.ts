@@ -390,7 +390,7 @@ function matchesFacet(
     return state.legacyTags.every((value) => values.includes(value));
   }
 
-  return state[facet.key].some((value) => {
+  return state[facet.key].every((value) => {
     if (values.includes(value)) {
       return true;
     }
@@ -430,28 +430,18 @@ export function queryCatalog<T extends CatalogListingTemplate>(
   const tokens = getSearchTokens(state);
 
   for (const template of records) {
-    if (!matchesSearch(template, tokens)) {
+    if (
+      !matchesSearch(template, tokens) ||
+      !catalogFacets.every((facet) =>
+        matchesFacet(template, state, facet),
+      )
+    ) {
       continue;
     }
 
-    const failedFacets = catalogFacets.filter(
-      (facet) => !matchesFacet(template, state, facet),
-    );
-    if (failedFacets.length === 0) {
-      templates.push(template);
-    }
-    if (failedFacets.length > 1) {
-      continue;
-    }
+    templates.push(template);
 
     for (const facet of catalogFacets) {
-      if (
-        failedFacets.length === 1 &&
-        failedFacets[0].key !== facet.key
-      ) {
-        continue;
-      }
-
       const counts = facetCounts.get(facet.key);
       if (!counts) {
         throw new Error(`Missing count map for catalog facet '${facet.key}'.`);

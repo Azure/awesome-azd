@@ -53,6 +53,7 @@ test.describe("Gallery Filtering", () => {
     await expect(community).toBeVisible();
     await expect(community).toBeDisabled();
     await expect(community.locator("xpath=..")).toContainText("0");
+    await expect(community.locator("xpath=..")).toHaveCSS("opacity", "0.55");
     const microsoftCards = page.locator("[data-template-card]");
     await expect(microsoftCards.first()).toBeVisible();
     expect(
@@ -67,6 +68,7 @@ test.describe("Gallery Filtering", () => {
     await expect(microsoft).toBeVisible();
     await expect(microsoft).toBeDisabled();
     await expect(microsoft.locator("xpath=..")).toContainText("0");
+    await expect(microsoft.locator("xpath=..")).toHaveCSS("opacity", "0.55");
     const communityCards = page.locator("[data-template-card]");
     await expect(communityCards.first()).toBeVisible();
     expect(
@@ -91,11 +93,13 @@ test.describe("Gallery Filtering", () => {
     await expect(community).toBeVisible();
     await expect(community).toBeDisabled();
     await expect(community.locator("xpath=..")).toContainText("0");
+    await expect(community.locator("xpath=..")).toHaveCSS("opacity", "0.55");
 
     const java = page.locator("#catalog-languages-java");
     await expect(java).toBeVisible();
     await expect(java).toBeDisabled();
     await expect(java.locator("xpath=..")).toContainText("0");
+    await expect(java.locator("xpath=..")).toHaveCSS("opacity", "0.55");
 
     const cards = page.locator("[data-template-card]");
     await expect(cards.first()).toBeVisible();

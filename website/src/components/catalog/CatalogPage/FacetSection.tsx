@@ -97,6 +97,8 @@ export default function FacetSection({
               value={value}
               className={`${controlStyles.filterOption} ${
                 checked ? controlStyles.filterOptionSelected : ""
+              } ${
+                disabled ? controlStyles.filterOptionDisabled : ""
               }`}
               checked={checked}
               disabled={disabled}

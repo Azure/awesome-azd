@@ -34,7 +34,6 @@
     "@docusaurus/theme-common": "^3.10.2",
     "@fluentui/react-components": "^9.75.2",
     "@fluentui/react-icons": "^2.0.347",
-    "@mdx-js/react": "^3.0.0",
     "@playwright/test": "^1.65.1",
     "@types/history": "4.7.11",
     "@types/node": "^26.6.6",
@@ -73,7 +72,7 @@
     "qs": "6.16.2",
     "uuid": "^14.0.0",
     "glob": "14.0.6",
-    "minimatch@>=10": "11.0.5",
+    "minimatch@>=10": "11.0.8",
     "jsdom": "^29.0.0",
     "body-parser": "^1.20.6",
     "brace-expansion@1": "^1.1.16",
@@ -83,6 +82,7 @@
       "js-yaml": "3.15.2"
     },
     "tinypool": "2.1.2",
-    "postcss-selector-parser": "7.1.6"
+    "postcss-selector-parser": "7.1.6",
+    "websocket-driver": "0.8.3"
   }
 }

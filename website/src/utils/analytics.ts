@@ -15,6 +15,10 @@ export function getAnalyticsData(group: string, id?: string): string {
   return JSON.stringify({ id, cN: group });
 }
 
+export function getAnalyticsId(id: string): string {
+  return JSON.stringify({ id });
+}
+
 export function setAnalyticsClient(client: AnalyticsClient | undefined): void {
   analyticsClient = client;
 }

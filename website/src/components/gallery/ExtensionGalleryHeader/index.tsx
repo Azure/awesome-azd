@@ -14,6 +14,7 @@ import { DismissRegular, Open16Regular } from "@fluentui/react-icons";
 import {
   captureAnalyticsAction,
   getAnalyticsData,
+  getAnalyticsId,
 } from "@site/src/utils/analytics";
 import { captureGalleryNavigationState } from "@site/src/utils/galleryNavigation";
 import { readSearchName, replaceSearchName } from "@site/src/utils/galleryQuery";
@@ -62,6 +63,7 @@ export function ExtensionSearchBox(): React.JSX.Element {
       className={`${props.className ?? ""} ${styles.searchDismissButton}`}
       aria-label="Clear search"
       tabIndex={props.tabIndex}
+      data-m={getAnalyticsId("Extensions")}
       onClick={clearSearch}
     >
       <DismissRegular aria-hidden="true" />
@@ -141,10 +143,6 @@ export default function ExtensionGalleryHeader(): React.JSX.Element {
             target="_blank"
             rel="noopener noreferrer"
             className={styles.docsLink}
-            data-m={getAnalyticsData(
-              "Extension Documentation",
-              "Extension gallery",
-            )}
           >
             Explore extension docs
             <Open16Regular aria-hidden="true" />

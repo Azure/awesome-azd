@@ -85,6 +85,11 @@ The template gallery is driven by:
 - `website/src/components/gallery/` - Extension gallery UI
 - `website/static/templates/images/` - Template preview images
 
+### Catalog Filter Behavior
+
+- Combine every selected filter with AND semantics, including multiple selections within one facet.
+- Keep unselected zero-result options visible with count `0` and disabled. Keep selected zero-result options enabled so users can remove them.
+
 ### Template Requirements
 
 Templates must meet these standards to be included in the collection:

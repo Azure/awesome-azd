@@ -220,7 +220,7 @@ If the PR makes changes to `website/static/templates.json`, perform the followin
 
    - **Verify AI Application Metadata**:
      - Use `"aiapplication"` only for templates reviewed for the Microsoft-curated AI application catalog; pair it with the correct `"msft"` or `"community"` authorship tag.
-     - Agent Framework extension records (`"extensionFramework": "Agent Framework"`) do not require an authorship tag.
+     - Extension template records (`"templateType"` starts with `"extension."`) do not require an authorship tag.
      - Do not add the legacy `"aicollection"` value to template metadata. It is accepted only as a backwards-compatible catalog URL alias.
      - Run `npm test` to validate AI metadata, canonical aliases, and duplicate tags.
 

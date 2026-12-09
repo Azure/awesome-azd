@@ -19,7 +19,6 @@ type TemplateRecord = Record<string, unknown> & {
   source?: string;
   title?: string;
   templateType?: string;
-  extensionFramework?: string;
 };
 
 function getTagValues(
@@ -38,11 +37,7 @@ const galleryTemplates = (Templates as TemplateRecord[]).filter(
 
 describe("Template metadata", () => {
   test("uses exactly one authorship tag per template", () => {
-    for (const template of Templates as TemplateRecord[]) {
-      if (template.extensionFramework === "Agent Framework") {
-        continue;
-      }
-
+    for (const template of galleryTemplates) {
       const source = template.source ?? template.title ?? "unknown template";
       const tags = getTagValues(template, "tags");
       const authorshipTags = tags.filter((tag) =>

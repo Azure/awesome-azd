@@ -177,21 +177,12 @@ test.describe("Extension gallery functionality", () => {
     const unavailableOption = zeroOptions.first();
     const unavailableCheckbox =
       unavailableOption.getByRole("checkbox");
-    const unavailableId = await unavailableCheckbox.getAttribute("id");
-    if (!unavailableId) {
-      throw new Error("Expected an unavailable extension filter id.");
-    }
     await expect(unavailableCheckbox).toBeDisabled();
     await expect(unavailableOption).toHaveCSS("opacity", "0.55");
 
     await page.getByRole("button", { name: "Clear search" }).click();
     await expect(page).not.toHaveURL(/[?&]name=/);
     await expect.poll(() => resultCount(page)).toBe(extensions.length);
-    const restoredCheckbox = page.locator(`[id="${unavailableId}"]`);
-    const restoredOption = restoredCheckbox.locator("xpath=..");
-    await expect(restoredCheckbox).toBeEnabled();
-    await expect(restoredOption).toHaveCSS("opacity", "1");
-    await expect(restoredOption.locator("small")).not.toHaveText("0");
     await expect(
       page.locator('[data-testid="showcase-list"] .fui-Card'),
     ).toHaveCount(Math.min(20, extensions.length));

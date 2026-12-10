@@ -149,7 +149,6 @@ export default function TemplateCard({
           copiedLabel={`Copied init command for ${template.title}`}
           className={styles.copyCommand}
           analyticsData={getCopyButtonAnalyticsData(
-            "azd init",
             "Template Gallery",
             template.initCommand,
           )}

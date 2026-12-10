@@ -51,7 +51,6 @@ function Command({ command }: { command: string }): React.JSX.Element {
         copiedLabel={`${command} copied`}
         className={styles.copyCommand}
         analyticsData={getCopyButtonAnalyticsData(
-          command,
           "Start With Code Page",
           command,
         )}
@@ -101,7 +100,6 @@ function InstallCommand(): React.JSX.Element {
         copiedLabel="Install command copied"
         className={styles.copyCommand}
         analyticsData={getCopyButtonAnalyticsData(
-          "azd install",
           "Start With Code Page",
           selectedOption.command,
         )}

@@ -80,6 +80,7 @@ function ServicePageContent({ servicePage }: { servicePage: ServicePageData }) {
   const icon = useBaseUrl(config.icon);
   const baseUrl = useBaseUrl("/templates");
   const hasMore = templateCount > templates.length;
+  const analyticsPage = `Hosting - ${config.title}`;
 
   return (
     <main className={styles.page}>
@@ -112,8 +113,7 @@ function ServicePageContent({ servicePage }: { servicePage: ServicePageData }) {
                   copiedLabel={`Copied ${step.command} command for ${config.title}`}
                   className={styles.copyCommand}
                   analyticsData={getCopyButtonAnalyticsData(
-                    step.analyticsAction,
-                    config.title,
+                    analyticsPage,
                     step.command,
                   )}
                 >
@@ -132,7 +132,7 @@ function ServicePageContent({ servicePage }: { servicePage: ServicePageData }) {
             <TemplateCard
               key={template.source}
               template={template}
-              pageTitle={config.title}
+              pageTitle={analyticsPage}
             />
           ))}
         </div>

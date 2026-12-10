@@ -14,8 +14,8 @@ import { Card, Link as FluentUILink } from "@fluentui/react-components";
 import { Copy16Regular, Globe16Regular } from "@fluentui/react-icons";
 import CopyAction from "../../catalog/CopyAction";
 import {
-  getAnalyticsData,
   getCopyButtonAnalyticsData,
+  getPageAnalyticsData,
 } from "../../../utils/analytics";
 
 function ShowcaseExtensionCard({ extension }: { extension: Extension }): React.JSX.Element {
@@ -64,8 +64,9 @@ function ShowcaseExtensionCard({ extension }: { extension: Extension }): React.J
             href={extension.source}
             target="_blank"
             rel="noopener noreferrer"
-            data-m={getAnalyticsData(
+            data-m={getPageAnalyticsData(
               "Open Extension",
+              "Extension Gallery",
               extension.displayName,
             )}
           >
@@ -80,8 +81,9 @@ function ShowcaseExtensionCard({ extension }: { extension: Extension }): React.J
               href={extension.authorUrl}
               target="_blank"
               rel="noopener noreferrer"
-              data-m={getAnalyticsData(
+              data-m={getPageAnalyticsData(
                 "Extension Author",
+                "Extension Gallery",
                 extension.author,
               )}
             >
@@ -97,8 +99,9 @@ function ShowcaseExtensionCard({ extension }: { extension: Extension }): React.J
               rel="noopener noreferrer"
               className={styleCSS.cardMetaLink}
               title="Documentation website"
-              data-m={getAnalyticsData(
+              data-m={getPageAnalyticsData(
                 "Extension Documentation",
+                "Extension Gallery",
                 extension.displayName,
               )}
             >
@@ -160,7 +163,6 @@ function ShowcaseExtensionCard({ extension }: { extension: Extension }): React.J
           copiedLabel={`Copied install command for ${extension.displayName}`}
           className={styleCSS.copyCommand}
           analyticsData={getCopyButtonAnalyticsData(
-            "azd ext install",
             "Extension Gallery",
             clipboardCommand,
           )}

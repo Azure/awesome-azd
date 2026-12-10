@@ -74,9 +74,20 @@ test.describe("Extension gallery functionality", () => {
         .getAttribute("data-m")) ?? "{}",
     );
     expect(copyAnalytics.cN).toBe(
-      "Copy Button (azd ext install) - Extension Gallery",
+      "Copy Button - Extension Gallery",
     );
     expect(copyAnalytics.id).toContain("azd ext");
+    const firstExtension = page.locator("[data-extension-card]").first();
+    const extensionLink = firstExtension.locator("h2 a");
+    const extensionTitle = ((await extensionLink.textContent()) ?? "").trim();
+    expect(extensionTitle).not.toBe("");
+    await expect(extensionLink).toHaveAttribute(
+      "data-m",
+      JSON.stringify({
+        id: extensionTitle,
+        cN: "Open Extension - Extension Gallery",
+      }),
+    );
 
     const grid = page.getByTestId("showcase-list");
     await expect(grid).toBeVisible();

@@ -119,7 +119,7 @@ test.describe("Getting Started Page", () => {
       name: "Copy install command for Windows",
     });
     const installCopyEvent = analyticsData(
-      "Copy Button (azd install) - Getting Started",
+      "Copy Button - Getting Started",
       "winget install microsoft.azd",
     );
     await expect(installCopyButton).toHaveAttribute("data-m", installCopyEvent);
@@ -137,7 +137,7 @@ test.describe("Getting Started Page", () => {
       .filter({ hasText: "Pick a template" });
     await expectAnalytics(
       firstStep.getByRole("button"),
-      "Copy Button (azd init) - Getting Started",
+      "Copy Button - Getting Started",
       "azd init -t remote-mcp-functions-typescript",
     );
 
@@ -153,7 +153,7 @@ test.describe("Getting Started Page", () => {
     );
     await expectAnalytics(
       firstTemplate.getByRole("button"),
-      "Copy Button (azd init) - Getting Started",
+      "Copy Button - Getting Started",
       "azd init -t azure-search-openai-demo",
     );
 

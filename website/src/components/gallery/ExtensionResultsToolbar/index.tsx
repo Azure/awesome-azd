@@ -14,7 +14,7 @@ import {
 import { EXTENSION_SORT_OPTIONS } from "@site/src/utils/gallerySorting";
 import {
   captureAnalyticsAction,
-  getAnalyticsData,
+  getPageAnalyticsData,
 } from "@site/src/utils/analytics";
 import controlStyles from "../../GalleryControls/styles.module.css";
 import { ExtensionSearchBox } from "../ExtensionGalleryHeader";
@@ -69,7 +69,11 @@ export default function ExtensionResultsToolbar({
       data.selectedOptions[0] ?? EXTENSION_SORT_OPTIONS[2];
     sortSelectRef.current?.setAttribute(
       "data-m",
-      getAnalyticsData("Sort", selectedOption),
+      getPageAnalyticsData(
+        "Sort",
+        "Extension Gallery",
+        selectedOption,
+      ),
     );
     captureAnalyticsAction(sortSelectRef.current);
     onSortSelect(event, data);
@@ -107,7 +111,11 @@ export default function ExtensionResultsToolbar({
           ref={sortSelectRef}
           type="button"
           hidden
-          data-m={getAnalyticsData("Sort", selectedSort)}
+          data-m={getPageAnalyticsData(
+            "Sort",
+            "Extension Gallery",
+            selectedSort,
+          )}
         >
           Sort selection
         </button>

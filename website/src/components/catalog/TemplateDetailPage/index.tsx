@@ -39,8 +39,8 @@ import type {
 } from "../../../catalog/catalogTypes";
 import { useRuntimeRepositoryStars } from "../../../catalog/useRuntimeRepositoryMetrics";
 import {
-  getAnalyticsData,
   getCopyButtonAnalyticsData,
+  getPageAnalyticsData,
   getTemplateAnalyticsId,
 } from "../../../utils/analytics";
 import { getGalleryReturnLocation } from "../../../utils/galleryNavigation";
@@ -60,6 +60,7 @@ const compactStarFormatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1,
 });
 const siteBaseUrl = "https://azure.github.io/awesome-azd";
+const TEMPLATE_DETAIL_ANALYTICS_PAGE = "Template Detail Page";
 
 function unique(values: readonly string[]): string[] {
   return [...new Set(values)];
@@ -186,8 +187,9 @@ function TemplateStarCount({
 }
 
 function getDetailAnalyticsData(group: string, templateTitle: string): string {
-  return getAnalyticsData(
+  return getPageAnalyticsData(
     group,
+    TEMPLATE_DETAIL_ANALYTICS_PAGE,
     getTemplateAnalyticsId("Template detail", templateTitle),
   );
 }
@@ -214,8 +216,9 @@ function AuthorByline({
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-m={getAnalyticsData(
+                data-m={getPageAnalyticsData(
                   "Template Author",
+                  TEMPLATE_DETAIL_ANALYTICS_PAGE,
                   getTemplateAnalyticsId(
                     `Template detail (${author})`,
                     templateTitle,
@@ -328,8 +331,7 @@ function GetStartedCard({
           copiedLabel={`Copied init command for ${template.title}`}
           className={styles.copyCommand}
           analyticsData={getCopyButtonAnalyticsData(
-            "azd init",
-            "Template Detail Page",
+            TEMPLATE_DETAIL_ANALYTICS_PAGE,
             template.initCommand,
           )}
         >
@@ -585,8 +587,9 @@ export default function TemplateDetailPage({
                         href={template.source}
                         target="_blank"
                         rel="noopener noreferrer"
-                        data-m={getAnalyticsData(
+                        data-m={getPageAnalyticsData(
                           "View on GitHub",
+                          TEMPLATE_DETAIL_ANALYTICS_PAGE,
                           getTemplateAnalyticsId(
                             "Template detail repository link",
                             template.title,

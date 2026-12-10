@@ -13,8 +13,7 @@ import {
 import { DismissRegular, Open16Regular } from "@fluentui/react-icons";
 import {
   captureAnalyticsAction,
-  getAnalyticsData,
-  getAnalyticsId,
+  getPageAnalyticsData,
 } from "@site/src/utils/analytics";
 import { captureGalleryNavigationState } from "@site/src/utils/galleryNavigation";
 import { readSearchName, replaceSearchName } from "@site/src/utils/galleryQuery";
@@ -63,7 +62,11 @@ export function ExtensionSearchBox(): React.JSX.Element {
       className={`${props.className ?? ""} ${styles.searchDismissButton}`}
       aria-label="Clear search"
       tabIndex={props.tabIndex}
-      data-m={getAnalyticsId("Extensions")}
+      data-m={getPageAnalyticsData(
+        "Clear Search",
+        "Extension Gallery",
+        "Extensions",
+      )}
       onClick={clearSearch}
     >
       <DismissRegular aria-hidden="true" />
@@ -115,8 +118,9 @@ export function ExtensionSearchBox(): React.JSX.Element {
           ref={searchSubmitRef}
           type="submit"
           hidden
-          data-m={getAnalyticsData(
+          data-m={getPageAnalyticsData(
             "Search Button",
+            "Extension Gallery",
             searchAnalyticsValue,
           )}
         >

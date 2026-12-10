@@ -210,7 +210,6 @@ function HeroSection({ browseUrl }) {
               className={styles.heroInstallCopy}
               ariaLabel={`Copy install command for ${osLabel}`}
               analyticsData={getCopyButtonAnalyticsData(
-                "azd install",
                 GETTING_STARTED_ANALYTICS_GROUP,
                 cmd
               )}
@@ -407,7 +406,6 @@ const STEPS = [
     description:
       "Browse 300+ templates. This one creates a remote MCP server with TypeScript and Azure Functions.",
     command: "azd init -t remote-mcp-functions-typescript",
-    analyticsAction: "azd init",
   },
   {
     number: "2",
@@ -415,7 +413,6 @@ const STEPS = [
     description:
       "Provisions infrastructure, builds your code, and deploys — all in one command.",
     command: "azd up",
-    analyticsAction: "azd up",
   },
 ];
 
@@ -442,7 +439,6 @@ function DeploySteps() {
                   text={step.command}
                   className={styles.cmdCopy}
                   analyticsData={getCopyButtonAnalyticsData(
-                    step.analyticsAction,
                     GETTING_STARTED_ANALYTICS_GROUP,
                     step.command
                   )}
@@ -517,7 +513,6 @@ function FeaturedTemplates({ browseUrl }) {
                   text={tmpl.command}
                   className={styles.cmdCopy}
                   analyticsData={getCopyButtonAnalyticsData(
-                    "azd init",
                     GETTING_STARTED_ANALYTICS_GROUP,
                     tmpl.command
                   )}

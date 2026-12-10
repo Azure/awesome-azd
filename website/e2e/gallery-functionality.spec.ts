@@ -201,28 +201,28 @@ test.describe("Gallery functionality (deploy gate)", () => {
         "services/container-apps",
         "Azure Container Apps",
         [
-          ["azd install", "winget install microsoft.azd"],
-          ["azd init", "azd init --template azd-get-started-with-ai-agents"],
-          ["azd up", "azd up"],
+          "winget install microsoft.azd",
+          "azd init --template azd-get-started-with-ai-agents",
+          "azd up",
         ],
       ],
       [
         "services/azure-functions",
         "Azure Functions",
         [
-          ["azd install", "winget install microsoft.azd"],
-          ["azd init", "azd init --template remote-mcp-functions-typescript"],
-          ["azd up", "azd up"],
+          "winget install microsoft.azd",
+          "azd init --template remote-mcp-functions-typescript",
+          "azd up",
         ],
       ],
     ] as const) {
       await page.goto(route);
-      for (const [action, command] of commands) {
+      for (const command of commands) {
         await expectAnalytics(
           page.getByRole("button", {
             name: `Copy ${command} command for ${title}`,
           }),
-          `Copy Button (${action}) - ${title}`,
+          `Copy Button - Hosting - ${title}`,
           command,
         );
       }
@@ -235,7 +235,7 @@ test.describe("Gallery functionality (deploy gate)", () => {
       expect(featuredTitle).not.toBe("");
       await expectAnalytics(
         featuredTemplate,
-        title,
+        `Hosting - ${title}`,
         `Open Template - ${featuredTitle}`,
       );
     }
@@ -285,7 +285,7 @@ test.describe("Gallery functionality (deploy gate)", () => {
       page.getByRole("button", {
         name: "Copy init command for RAG chat with Azure AI Search + Python",
       }),
-      "Copy Button (azd init) - Template Gallery",
+      "Copy Button - Template Gallery",
       "azd init -t azure-search-openai-demo",
     );
 
@@ -332,7 +332,7 @@ test.describe("Gallery functionality (deploy gate)", () => {
       page.getByRole("button", {
         name: "Copy init command for RAG chat with Azure AI Search + Python",
       }),
-      "Copy Button (azd init) - Template Detail Page",
+      "Copy Button - Template Detail Page",
       "azd init -t azure-search-openai-demo",
     );
 
@@ -342,6 +342,11 @@ test.describe("Gallery functionality (deploy gate)", () => {
     await expect(repositoryLink).toHaveAttribute(
       "href",
       "https://github.com/Azure-Samples/azure-search-openai-demo",
+    );
+    await expectAnalytics(
+      repositoryLink,
+      "View on GitHub - Template Detail Page",
+      "Template detail repository link: RAG chat with Azure AI Search + Python",
     );
     await expect(repositoryLink).toHaveAttribute("target", "_blank");
     await expect(repositoryLink).toHaveAttribute(
@@ -853,12 +858,12 @@ test.describe("Gallery functionality (deploy gate)", () => {
     ).toBeVisible();
     await expectAnalytics(
       page.getByRole("button", { name: "Copy install command" }),
-      "Copy Button (azd install) - Start With Code Page",
+      "Copy Button - Start With Code Page",
       "brew tap azure/azd && brew install azd",
     );
     await expectAnalytics(
       page.getByRole("button", { name: "Copy azd init command" }),
-      "Copy Button (azd init) - Start With Code Page",
+      "Copy Button - Start With Code Page",
       "azd init",
     );
     await expect(

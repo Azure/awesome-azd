@@ -19,15 +19,19 @@ export function getAnalyticsActionId(action: string, value: string): string {
   return `${action} - ${value}`;
 }
 
-export function getCopyButtonAnalyticsData(
+export function getPageAnalyticsData(
   action: string,
+  page: string,
+  id?: string,
+): string {
+  return getAnalyticsData(`${action} - ${page}`, id);
+}
+
+export function getCopyButtonAnalyticsData(
   page: string,
   copiedValue: string,
 ): string {
-  return getAnalyticsData(
-    `Copy Button (${action}) - ${page}`,
-    copiedValue,
-  );
+  return getPageAnalyticsData("Copy Button", page, copiedValue);
 }
 
 export function getAnalyticsId(id: string): string {

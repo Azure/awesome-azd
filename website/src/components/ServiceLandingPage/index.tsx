@@ -7,8 +7,11 @@ import React from "react";
 import Link from "@docusaurus/Link";
 import Layout from "@theme/Layout";
 import useBaseUrl from "@docusaurus/useBaseUrl";
+import { Copy16Regular } from "@fluentui/react-icons";
 import type { CatalogTemplate } from "@site/src/catalog/catalogTypes";
 import type { ServicePageConfig } from "@site/src/catalog/servicePages";
+import { getAnalyticsData } from "@site/src/utils/analytics";
+import CopyAction from "@site/src/components/catalog/CopyAction";
 import styles from "./styles.module.css";
 
 type ServiceTemplate = Pick<
@@ -87,7 +90,21 @@ function ServicePageContent({ servicePage }: { servicePage: ServicePageData }) {
             <div key={step.command} className={styles.quickStartStep}>
               <span className={styles.stepNumber}>{index + 1}</span>
               <p className={styles.stepDescription}>{step.description}</p>
-              <code className={styles.stepCommand}>{step.command}</code>
+              <div className={styles.stepCommandBar}>
+                <code className={styles.stepCommand}>{step.command}</code>
+                <CopyAction
+                  value={step.command}
+                  idleLabel={`Copy ${step.command} command for ${config.title}`}
+                  copiedLabel={`Copied ${step.command} command for ${config.title}`}
+                  className={styles.copyCommand}
+                  analyticsData={getAnalyticsData(
+                    `Copy Button (${config.title} quick start)`,
+                    step.command,
+                  )}
+                >
+                  <Copy16Regular aria-hidden="true" />
+                </CopyAction>
+              </div>
             </div>
           ))}
         </div>

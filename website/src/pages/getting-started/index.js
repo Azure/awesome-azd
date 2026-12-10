@@ -70,9 +70,6 @@ function CopyButton({ text, className, ariaLabel, analyticsData }) {
     async (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (analyticsData) {
-        captureAnalyticsAction(e.currentTarget);
-      }
       if (await copy(text) !== "copied" || !mounted.current) return;
       const timeout = setTimeout(() => {
         resetTimeouts.current.delete(timeout);
@@ -80,7 +77,7 @@ function CopyButton({ text, className, ariaLabel, analyticsData }) {
       }, 2000);
       resetTimeouts.current.add(timeout);
     },
-    [text, copy, reset, analyticsData]
+    [text, copy, reset]
   );
   return (
     <button
@@ -202,7 +199,7 @@ function HeroSection({ browseUrl }) {
               ariaLabel={`Copy install command for ${osLabel}`}
               analyticsData={getAnalyticsData(
                 "Copy Button (azd install)",
-                osLabel
+                cmd
               )}
             />
           </div>
@@ -424,7 +421,7 @@ function DeploySteps() {
                   className={styles.cmdCopy}
                   analyticsData={getAnalyticsData(
                     step.analyticsGroup,
-                    step.title
+                    step.command
                   )}
                 />
               </div>
@@ -495,7 +492,7 @@ function FeaturedTemplates({ browseUrl }) {
                   className={styles.cmdCopy}
                   analyticsData={getAnalyticsData(
                     "Copy Button (azd init)",
-                    tmpl.title
+                    tmpl.command
                   )}
                 />
               </div>

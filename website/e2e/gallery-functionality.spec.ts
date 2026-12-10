@@ -177,6 +177,46 @@ test.describe("Gallery functionality (deploy gate)", () => {
     });
   }
 
+  test("hosting pages provide tracked quick-start copy actions", async ({
+    page,
+  }) => {
+    for (const [route, title, commands] of [
+      [
+        "services/container-apps",
+        "Azure Container Apps",
+        [
+          "winget install microsoft.azd",
+          "azd init --template azd-get-started-with-ai-agents",
+          "azd up",
+        ],
+      ],
+      [
+        "services/azure-functions",
+        "Azure Functions",
+        [
+          "winget install microsoft.azd",
+          "azd init --template remote-mcp-functions-typescript",
+          "azd up",
+        ],
+      ],
+    ] as const) {
+      await page.goto(route);
+      for (const command of commands) {
+        await expect(
+          page.getByRole("button", {
+            name: `Copy ${command} command for ${title}`,
+          }),
+        ).toHaveAttribute(
+          "data-m",
+          JSON.stringify({
+            id: command,
+            cN: `Copy Button (${title} quick start)`,
+          }),
+        );
+      }
+    }
+  });
+
   test("service cards preserve migrated architecture images", async ({
     page,
   }) => {
@@ -595,7 +635,7 @@ test.describe("Gallery functionality (deploy gate)", () => {
     expect(filtered).toBeLessThan(initial);
   });
 
-  test("filter groups hide values with zero matching templates", async ({
+  test("filter groups disable values with zero matching templates", async ({
     page,
   }) => {
     await page.goto(
@@ -615,10 +655,10 @@ test.describe("Gallery functionality (deploy gate)", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("checkbox", { name: /AI agents 0/ }),
-    ).toHaveCount(0);
+    ).toBeDisabled();
     await expect(
       page.getByRole("checkbox", { name: /Workflow automation 0/ }),
-    ).toHaveCount(0);
+    ).toBeDisabled();
   });
 
   test("use cases work in search and filters without appearing as card tags", async ({

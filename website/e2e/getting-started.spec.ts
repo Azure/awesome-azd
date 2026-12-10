@@ -32,7 +32,29 @@ test.describe("Getting Started Page", () => {
       Object.assign(window, {
         oneDS: {
           ApplicationInsights: class {
-            initialize() {}
+            initialize(config: {
+              webAnalyticsConfiguration?: {
+                autoCapture?: { click?: boolean };
+              };
+            }) {
+              if (!config.webAnalyticsConfiguration?.autoCapture?.click) {
+                return;
+              }
+              document.addEventListener(
+                "click",
+                (event) => {
+                  const target = event.target;
+                  if (!(target instanceof Element)) {
+                    return;
+                  }
+                  const element = target.closest("[data-m]");
+                  if (element instanceof HTMLElement) {
+                    this.capturePageAction(element);
+                  }
+                },
+                true,
+              );
+            }
 
             capturePageAction(element: HTMLElement) {
               const events = JSON.parse(
@@ -84,25 +106,43 @@ test.describe("Getting Started Page", () => {
     });
     await expect(installCopyButton).toHaveAttribute(
       "data-m",
-      analyticsData("Copy Button (azd install)", "macOS"),
+      analyticsData(
+        "Copy Button (azd install)",
+        "brew install --cask azure/azd/azd",
+      ),
     );
     await installCopyButton.click();
     await expect
       .poll(() =>
-        page.evaluate(
-          (storageKey) =>
-            JSON.parse(window.sessionStorage.getItem(storageKey) ?? "[]"),
-          capturedAnalyticsKey,
-        ),
+        page
+          .evaluate(
+            (storageKey) =>
+              JSON.parse(window.sessionStorage.getItem(storageKey) ?? "[]"),
+            capturedAnalyticsKey,
+          )
+          .then(
+            (events) =>
+              events.filter(
+                (event: string) =>
+                  event ===
+                  analyticsData(
+                    "Copy Button (azd install)",
+                    "brew install --cask azure/azd/azd",
+                  ),
+              ).length,
+          ),
       )
-      .toContain(analyticsData("Copy Button (azd install)", "macOS"));
+      .toBe(1);
 
     const firstStep = page
       .locator('[class*="stepCard"]')
       .filter({ hasText: "Pick a template" });
     await expect(firstStep.getByRole("button")).toHaveAttribute(
       "data-m",
-      analyticsData("Copy Button (azd init)", "Pick a template"),
+      analyticsData(
+        "Copy Button (azd init)",
+        "azd init -t remote-mcp-functions-typescript",
+      ),
     );
 
     const firstTemplate = page
@@ -121,7 +161,7 @@ test.describe("Getting Started Page", () => {
       "data-m",
       analyticsData(
         "Copy Button (azd init)",
-        "RAG chat app with Azure OpenAI and Azure AI Search",
+        "azd init -t azure-search-openai-demo",
       ),
     );
 

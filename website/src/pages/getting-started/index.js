@@ -9,6 +9,10 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import Layout from "@theme/Layout";
 import styles from "./styles.module.css";
 import { useClipboard } from "@site/src/utils/useClipboard";
+import {
+  captureAnalyticsAction,
+  getAnalyticsData,
+} from "@site/src/utils/analytics";
 
 /* ─────────── Shared icons ─────────── */
 const CopyIcon = () => (
@@ -45,7 +49,7 @@ const CheckIcon = () => (
 );
 
 /* ─────────── Copy button ─────────── */
-function CopyButton({ text, className, ariaLabel }) {
+function CopyButton({ text, className, ariaLabel, analyticsData }) {
   const { status: copyStatus, copy, reset } = useClipboard();
   const copied = copyStatus === "copied";
   // Preserve each click's reset deadline until the button unmounts.
@@ -66,6 +70,9 @@ function CopyButton({ text, className, ariaLabel }) {
     async (e) => {
       e.preventDefault();
       e.stopPropagation();
+      if (analyticsData) {
+        captureAnalyticsAction(e.currentTarget);
+      }
       if (await copy(text) !== "copied" || !mounted.current) return;
       const timeout = setTimeout(() => {
         resetTimeouts.current.delete(timeout);
@@ -73,7 +80,7 @@ function CopyButton({ text, className, ariaLabel }) {
       }, 2000);
       resetTimeouts.current.add(timeout);
     },
-    [text, copy, reset]
+    [text, copy, reset, analyticsData]
   );
   return (
     <button
@@ -82,6 +89,7 @@ function CopyButton({ text, className, ariaLabel }) {
       onClick={onClick}
       aria-label={ariaLabel || `Copy ${text} to clipboard`}
       title="Copy to clipboard"
+      data-m={analyticsData}
     >
       {copied ? <CheckIcon /> : <CopyIcon />}
     </button>
@@ -93,6 +101,12 @@ const HERO_INSTALL_CMDS = {
   windows: "winget install microsoft.azd",
   mac: "brew install --cask azure/azd/azd",
   linux: "curl -fsSL https://aka.ms/install-azd.sh | bash",
+};
+
+const HERO_INSTALL_LABELS = {
+  windows: "Windows",
+  mac: "macOS",
+  linux: "Linux",
 };
 
 const MAKE_AZD_COMPATIBLE_URL =
@@ -123,10 +137,22 @@ function detectInstallOs() {
 
 function HeroSection({ browseUrl }) {
   const [os, setOs] = useState("windows");
+  const installPlatformAnalyticsRef = useRef(null);
   useEffect(() => {
     setOs(detectInstallOs());
   }, []);
+  const handleOsChange = useCallback((event) => {
+    const selectedOs = event.target.value;
+    const selectedLabel = HERO_INSTALL_LABELS[selectedOs] || selectedOs;
+    installPlatformAnalyticsRef.current?.setAttribute(
+      "data-m",
+      getAnalyticsData("Install Platform", selectedLabel)
+    );
+    captureAnalyticsAction(installPlatformAnalyticsRef.current);
+    setOs(selectedOs);
+  }, []);
   const cmd = HERO_INSTALL_CMDS[os];
+  const osLabel = HERO_INSTALL_LABELS[os];
   return (
     <header className={styles.hero}>
       <div className={styles.heroBgGlow} aria-hidden="true" />
@@ -152,27 +178,48 @@ function HeroSection({ browseUrl }) {
             <div className={styles.heroInstallDropdown}>
               <select
                 value={os}
-                onChange={(e) => setOs(e.target.value)}
+                onChange={handleOsChange}
                 aria-label="Select operating system"
               >
                 <option value="windows">Windows</option>
                 <option value="mac">macOS</option>
                 <option value="linux">Linux</option>
               </select>
+              <button
+                ref={installPlatformAnalyticsRef}
+                type="button"
+                hidden
+                data-testid="install-platform-analytics"
+                data-m={getAnalyticsData("Install Platform", osLabel)}
+              >
+                Install platform selection
+              </button>
             </div>
             <code className={styles.heroInstallCmd}>{cmd}</code>
             <CopyButton
               text={cmd}
               className={styles.heroInstallCopy}
-              ariaLabel={`Copy install command for ${os}`}
+              ariaLabel={`Copy install command for ${osLabel}`}
+              analyticsData={getAnalyticsData(
+                "Copy Button (azd install)",
+                osLabel
+              )}
             />
           </div>
 
           <div className={styles.heroActions}>
-            <a href="#deploy-steps" className={styles.btnPrimary}>
+            <a
+              href="#deploy-steps"
+              className={styles.btnPrimary}
+              data-m={getAnalyticsData("Getting Started", "Get Started")}
+            >
               Get Started
             </a>
-            <a href={browseUrl} className={styles.btnSecondary}>
+            <a
+              href={browseUrl}
+              className={styles.btnSecondary}
+              data-m={getAnalyticsData("Getting Started", "Browse Templates")}
+            >
               Browse templates
             </a>
           </div>
@@ -182,6 +229,7 @@ function HeroSection({ browseUrl }) {
             target="_blank"
             rel="noopener noreferrer"
             className={styles.heroDocsLink}
+            data-m={getAnalyticsData("Getting Started", "Read Full Docs")}
           >
             Read the full docs &rarr;
           </a>
@@ -340,6 +388,7 @@ const STEPS = [
     description:
       "Browse 300+ templates. This one creates a remote MCP server with TypeScript and Azure Functions.",
     command: "azd init -t remote-mcp-functions-typescript",
+    analyticsGroup: "Copy Button (azd init)",
   },
   {
     number: "2",
@@ -347,6 +396,7 @@ const STEPS = [
     description:
       "Provisions infrastructure, builds your code, and deploys — all in one command.",
     command: "azd up",
+    analyticsGroup: "Copy Button (azd up)",
   },
 ];
 
@@ -369,7 +419,14 @@ function DeploySteps() {
               <p className={styles.stepDescription}>{step.description}</p>
               <div className={styles.stepCmd}>
                 <code>{step.command}</code>
-                <CopyButton text={step.command} className={styles.cmdCopy} />
+                <CopyButton
+                  text={step.command}
+                  className={styles.cmdCopy}
+                  analyticsData={getAnalyticsData(
+                    step.analyticsGroup,
+                    step.title
+                  )}
+                />
               </div>
             </div>
           ))}
@@ -425,6 +482,7 @@ function FeaturedTemplates({ browseUrl }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.templateTitleLink}
+                  data-m={getAnalyticsData("Open Template", tmpl.title)}
                 >
                   {tmpl.title}
                 </a>
@@ -432,7 +490,14 @@ function FeaturedTemplates({ browseUrl }) {
               <p className={styles.templateDesc}>{tmpl.description}</p>
               <div className={styles.stepCmd}>
                 <code>{tmpl.command}</code>
-                <CopyButton text={tmpl.command} className={styles.cmdCopy} />
+                <CopyButton
+                  text={tmpl.command}
+                  className={styles.cmdCopy}
+                  analyticsData={getAnalyticsData(
+                    "Copy Button (azd init)",
+                    tmpl.title
+                  )}
+                />
               </div>
               <div className={styles.templateTags}>
                 {tmpl.tags.map((tag) => (
@@ -449,7 +514,14 @@ function FeaturedTemplates({ browseUrl }) {
             Explore more templates, learn advanced azd features, or contribute
             your own template to the gallery.
           </p>
-          <a href={browseUrl} className={styles.btnPrimary}>
+          <a
+            href={browseUrl}
+            className={styles.btnPrimary}
+            data-m={getAnalyticsData(
+              "Getting Started",
+              "Browse All Templates"
+            )}
+          >
             Browse all 300+ templates
           </a>
         </div>
@@ -472,6 +544,7 @@ const FAQS = [
           href={MAKE_AZD_COMPATIBLE_URL}
           target="_blank"
           rel="noopener noreferrer"
+          data-m={getAnalyticsData("FAQ Link", "Make azd compatible")}
         >
           make any project azd-compatible
         </a>
@@ -490,6 +563,7 @@ const FAQS = [
           href="https://azure.microsoft.com/free/"
           target="_blank"
           rel="noopener noreferrer"
+          data-m={getAnalyticsData("FAQ Link", "Azure Free Tier")}
         >
           Azure free tier
         </a>
@@ -518,6 +592,7 @@ const FAQS = [
           href={MAKE_AZD_COMPATIBLE_URL}
           target="_blank"
           rel="noopener noreferrer"
+          data-m={getAnalyticsData("FAQ Link", "Make azd compatible")}
         >
           making your project azd-compatible
         </a>{" "}
@@ -545,6 +620,7 @@ function FaqItem({ q, a }) {
         className={styles.faqQuestion}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        data-m={getAnalyticsData("FAQ", q)}
       >
         <span>{q}</span>
         <span className={styles.faqArrow} aria-hidden="true">

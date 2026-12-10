@@ -1,8 +1,29 @@
-import { test, expect } from "@playwright/test";
+import {
+  test,
+  expect,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 const analyticsData = (group: string, id: string) =>
   JSON.stringify({ id, cN: group });
 const capturedAnalyticsKey = "captured-front-page-analytics";
+
+async function expectAnalytics(
+  locator: Locator,
+  group: string,
+  id: string,
+): Promise<void> {
+  await expect(locator).toHaveAttribute("data-m", analyticsData(group, id));
+}
+
+async function capturedAnalytics(page: Page): Promise<string[]> {
+  return page.evaluate(
+    (storageKey) =>
+      JSON.parse(window.sessionStorage.getItem(storageKey) ?? "[]"),
+    capturedAnalyticsKey,
+  );
+}
 
 test.describe("Getting Started Page", () => {
   test("renders hero section", async ({ page }) => {
@@ -32,14 +53,7 @@ test.describe("Getting Started Page", () => {
       Object.assign(window, {
         oneDS: {
           ApplicationInsights: class {
-            initialize(config: {
-              webAnalyticsConfiguration?: {
-                autoCapture?: { click?: boolean };
-              };
-            }) {
-              if (!config.webAnalyticsConfiguration?.autoCapture?.click) {
-                return;
-              }
+            initialize() {
               document.addEventListener(
                 "click",
                 (event) => {
@@ -73,76 +87,58 @@ test.describe("Getting Started Page", () => {
     await page.goto("getting-started");
     await expect(page.locator("h1")).toBeVisible({ timeout: 15_000 });
 
-    await expect(page.getByRole("link", { name: "Get Started" })).toHaveAttribute(
-      "data-m",
-      analyticsData("Getting Started", "Get Started"),
+    await expectAnalytics(
+      page.getByRole("link", { name: "Get Started" }),
+      "Getting Started",
+      "Get Started",
     );
-    await expect(
+    await expectAnalytics(
       page.getByRole("link", { name: "Browse templates", exact: true }),
-    ).toHaveAttribute(
-      "data-m",
-      analyticsData("Getting Started", "Browse Templates"),
+      "Getting Started",
+      "Browse Templates",
     );
 
-    await page.getByLabel("Select operating system").selectOption("mac");
-    await expect(
-      page.getByTestId("install-platform-analytics"),
-    ).toHaveAttribute(
-      "data-m",
-      analyticsData("Install Platform", "macOS"),
-    );
-    await expect
-      .poll(() =>
-        page.evaluate(
-          (storageKey) =>
-            JSON.parse(window.sessionStorage.getItem(storageKey) ?? "[]"),
-          capturedAnalyticsKey,
-        ),
-      )
-      .toContain(analyticsData("Install Platform", "macOS"));
+    for (const [value, label] of [
+      ["mac", "macOS"],
+      ["linux", "Linux"],
+      ["windows", "Windows"],
+    ] as const) {
+      await page.getByLabel("Select operating system").selectOption(value);
+      const expected = analyticsData(
+        "Getting Started",
+        `Install Platform - ${label}`,
+      );
+      await expect(page.getByTestId("install-platform-analytics"))
+        .toHaveAttribute("data-m", expected);
+      await expect
+        .poll(() => capturedAnalytics(page))
+        .toContain(expected);
+    }
 
     const installCopyButton = page.getByRole("button", {
-      name: "Copy install command for macOS",
+      name: "Copy install command for Windows",
     });
-    await expect(installCopyButton).toHaveAttribute(
-      "data-m",
-      analyticsData(
-        "Copy Button (azd install)",
-        "brew install --cask azure/azd/azd",
-      ),
+    const installCopyEvent = analyticsData(
+      "Copy Button (azd install) - Getting Started",
+      "winget install microsoft.azd",
     );
+    await expect(installCopyButton).toHaveAttribute("data-m", installCopyEvent);
     await installCopyButton.click();
     await expect
-      .poll(() =>
-        page
-          .evaluate(
-            (storageKey) =>
-              JSON.parse(window.sessionStorage.getItem(storageKey) ?? "[]"),
-            capturedAnalyticsKey,
-          )
-          .then(
-            (events) =>
-              events.filter(
-                (event: string) =>
-                  event ===
-                  analyticsData(
-                    "Copy Button (azd install)",
-                    "brew install --cask azure/azd/azd",
-                  ),
-              ).length,
-          ),
+      .poll(async () =>
+        (await capturedAnalytics(page)).filter(
+          (event) => event === installCopyEvent,
+        ).length,
       )
       .toBe(1);
 
     const firstStep = page
       .locator('[class*="stepCard"]')
       .filter({ hasText: "Pick a template" });
-    await expect(firstStep.getByRole("button")).toHaveAttribute(
-      "data-m",
-      analyticsData(
-        "Copy Button (azd init)",
-        "azd init -t remote-mcp-functions-typescript",
-      ),
+    await expectAnalytics(
+      firstStep.getByRole("button"),
+      "Copy Button (azd init) - Getting Started",
+      "azd init -t remote-mcp-functions-typescript",
     );
 
     const firstTemplate = page
@@ -150,31 +146,36 @@ test.describe("Getting Started Page", () => {
       .filter({
         hasText: "RAG chat app with Azure OpenAI and Azure AI Search",
       });
-    await expect(firstTemplate.getByRole("link")).toHaveAttribute(
-      "data-m",
-      analyticsData(
-        "Open Template",
-        "RAG chat app with Azure OpenAI and Azure AI Search",
-      ),
+    await expectAnalytics(
+      firstTemplate.getByRole("link"),
+      "Getting Started",
+      "Open Template - RAG chat app with Azure OpenAI and Azure AI Search",
     );
-    await expect(firstTemplate.getByRole("button")).toHaveAttribute(
-      "data-m",
-      analyticsData(
-        "Copy Button (azd init)",
-        "azd init -t azure-search-openai-demo",
-      ),
+    await expectAnalytics(
+      firstTemplate.getByRole("button"),
+      "Copy Button (azd init) - Getting Started",
+      "azd init -t azure-search-openai-demo",
     );
 
-    await expect(
-      page.getByRole("button", {
-        name: "What languages and frameworks does azd support?",
-      }),
-    ).toHaveAttribute(
-      "data-m",
-      analyticsData(
-        "FAQ",
-        "What languages and frameworks does azd support?",
-      ),
+    await expectAnalytics(
+      page.getByRole("link", { name: "Browse all 300+ templates" }),
+      "Getting Started",
+      "Browse All Templates",
+    );
+
+    const faqQuestion = page.getByRole("button", {
+      name: "What languages and frameworks does azd support?",
+    });
+    await expectAnalytics(
+      faqQuestion,
+      "FAQ",
+      "What languages and frameworks does azd support?",
+    );
+    await faqQuestion.click();
+    await expectAnalytics(
+      page.getByRole("link", { name: "make any project azd-compatible" }),
+      "FAQ",
+      "https://learn.microsoft.com/azure/developer/azure-developer-cli/make-azd-compatible",
     );
   });
 });

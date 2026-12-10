@@ -1,5 +1,21 @@
-import { test, expect, type Page } from "@playwright/test";
+import {
+  test,
+  expect,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import templates from "../static/templates.json";
+
+const analyticsData = (group: string, id: string) =>
+  JSON.stringify({ id, cN: group });
+
+async function expectAnalytics(
+  locator: Locator,
+  group: string,
+  id: string,
+): Promise<void> {
+  await expect(locator).toHaveAttribute("data-m", analyticsData(group, id));
+}
 
 const catalogTemplateCount = templates.filter(
   (template) =>
@@ -185,35 +201,43 @@ test.describe("Gallery functionality (deploy gate)", () => {
         "services/container-apps",
         "Azure Container Apps",
         [
-          "winget install microsoft.azd",
-          "azd init --template azd-get-started-with-ai-agents",
-          "azd up",
+          ["azd install", "winget install microsoft.azd"],
+          ["azd init", "azd init --template azd-get-started-with-ai-agents"],
+          ["azd up", "azd up"],
         ],
       ],
       [
         "services/azure-functions",
         "Azure Functions",
         [
-          "winget install microsoft.azd",
-          "azd init --template remote-mcp-functions-typescript",
-          "azd up",
+          ["azd install", "winget install microsoft.azd"],
+          ["azd init", "azd init --template remote-mcp-functions-typescript"],
+          ["azd up", "azd up"],
         ],
       ],
     ] as const) {
       await page.goto(route);
-      for (const command of commands) {
-        await expect(
+      for (const [action, command] of commands) {
+        await expectAnalytics(
           page.getByRole("button", {
             name: `Copy ${command} command for ${title}`,
           }),
-        ).toHaveAttribute(
-          "data-m",
-          JSON.stringify({
-            id: command,
-            cN: `Copy Button (${title} quick start)`,
-          }),
+          `Copy Button (${action}) - ${title}`,
+          command,
         );
       }
+
+      const featuredTemplate = page.locator('a[class*="templateCard"]').first();
+      const featuredTitle = (
+        (await featuredTemplate.getByRole("heading", { level: 3 }).textContent()) ??
+        ""
+      ).trim();
+      expect(featuredTitle).not.toBe("");
+      await expectAnalytics(
+        featuredTemplate,
+        title,
+        `Open Template - ${featuredTitle}`,
+      );
     }
   });
 
@@ -251,7 +275,19 @@ test.describe("Gallery functionality (deploy gate)", () => {
       "href",
       "/awesome-azd/templates/azure-samples/azure-search-openai-demo",
     );
+    await expectAnalytics(
+      detailLink,
+      "Template Gallery",
+      "Open Template - RAG chat with Azure AI Search + Python",
+    );
     await expect(detailLink).not.toHaveAttribute("target", "_blank");
+    await expectAnalytics(
+      page.getByRole("button", {
+        name: "Copy init command for RAG chat with Azure AI Search + Python",
+      }),
+      "Copy Button (azd init) - Template Gallery",
+      "azd init -t azure-search-openai-demo",
+    );
 
     await detailLink.click();
 
@@ -291,6 +327,13 @@ test.describe("Gallery functionality (deploy gate)", () => {
     ).toHaveAttribute(
       "aria-label",
       "12,345 GitHub stars",
+    );
+    await expectAnalytics(
+      page.getByRole("button", {
+        name: "Copy init command for RAG chat with Azure AI Search + Python",
+      }),
+      "Copy Button (azd init) - Template Detail Page",
+      "azd init -t azure-search-openai-demo",
     );
 
     const repositoryLink = page.getByRole("link", {
@@ -808,6 +851,16 @@ test.describe("Gallery functionality (deploy gate)", () => {
         exact: true,
       }),
     ).toBeVisible();
+    await expectAnalytics(
+      page.getByRole("button", { name: "Copy install command" }),
+      "Copy Button (azd install) - Start With Code Page",
+      "brew tap azure/azd && brew install azd",
+    );
+    await expectAnalytics(
+      page.getByRole("button", { name: "Copy azd init command" }),
+      "Copy Button (azd init) - Start With Code Page",
+      "azd init",
+    );
     await expect(
       page.getByLabel(
         "azd init prompt with three options: Scan current directory, Select a template, and Set up with GitHub Copilot (Preview)",

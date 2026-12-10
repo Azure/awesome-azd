@@ -9,7 +9,11 @@ export interface ServicePageConfig {
   tagline: string;
   description: string;
   icon: string;
-  quickStart: { command: string; description: string }[];
+  quickStart: {
+    command: string;
+    description: string;
+    analyticsAction: string;
+  }[];
   resources: { title: string; url: string; description: string }[];
 }
 
@@ -32,14 +36,17 @@ export const servicePages: ServicePageDefinition[] = [
         {
           description: "Install the Azure Developer CLI",
           command: "winget install microsoft.azd",
+          analyticsAction: "azd install",
         },
         {
           description: "Initialize from a Functions template",
           command: "azd init --template remote-mcp-functions-typescript",
+          analyticsAction: "azd init",
         },
         {
           description: "Deploy to Azure",
           command: "azd up",
+          analyticsAction: "azd up",
         },
       ],
       resources: [
@@ -83,14 +90,17 @@ export const servicePages: ServicePageDefinition[] = [
         {
           description: "Install the Azure Developer CLI",
           command: "winget install microsoft.azd",
+          analyticsAction: "azd install",
         },
         {
           description: "Initialize from a Container Apps template",
           command: "azd init --template azd-get-started-with-ai-agents",
+          analyticsAction: "azd init",
         },
         {
           description: "Deploy to Azure",
           command: "azd up",
+          analyticsAction: "azd up",
         },
       ],
       resources: [

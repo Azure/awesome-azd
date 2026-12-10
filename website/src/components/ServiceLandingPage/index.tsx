@@ -10,7 +10,11 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import { Copy16Regular } from "@fluentui/react-icons";
 import type { CatalogTemplate } from "@site/src/catalog/catalogTypes";
 import type { ServicePageConfig } from "@site/src/catalog/servicePages";
-import { getAnalyticsData } from "@site/src/utils/analytics";
+import {
+  getAnalyticsActionId,
+  getAnalyticsData,
+  getCopyButtonAnalyticsData,
+} from "@site/src/utils/analytics";
 import CopyAction from "@site/src/components/catalog/CopyAction";
 import styles from "./styles.module.css";
 
@@ -32,7 +36,13 @@ type ServicePageData = {
   templateCount: number;
 };
 
-function TemplateCard({ template }: { template: ServiceTemplate }) {
+function TemplateCard({
+  template,
+  pageTitle,
+}: {
+  template: ServiceTemplate;
+  pageTitle: string;
+}) {
   const preview = useBaseUrl(
     template.preview ||
       template.screenshot ||
@@ -44,6 +54,10 @@ function TemplateCard({ template }: { template: ServiceTemplate }) {
     <Link
       to={detailUrl}
       className={styles.templateCard}
+      data-m={getAnalyticsData(
+        pageTitle,
+        getAnalyticsActionId("Open Template", template.title),
+      )}
     >
       <img src={preview} alt={template.title} className={styles.templateImage} />
       <div className={styles.templateContent}>
@@ -97,8 +111,9 @@ function ServicePageContent({ servicePage }: { servicePage: ServicePageData }) {
                   idleLabel={`Copy ${step.command} command for ${config.title}`}
                   copiedLabel={`Copied ${step.command} command for ${config.title}`}
                   className={styles.copyCommand}
-                  analyticsData={getAnalyticsData(
-                    `Copy Button (${config.title} quick start)`,
+                  analyticsData={getCopyButtonAnalyticsData(
+                    step.analyticsAction,
+                    config.title,
                     step.command,
                   )}
                 >
@@ -114,7 +129,11 @@ function ServicePageContent({ servicePage }: { servicePage: ServicePageData }) {
         <h2 className={styles.sectionTitle}>Featured templates</h2>
         <div className={styles.templateGrid}>
           {templates.map((template) => (
-            <TemplateCard key={template.source} template={template} />
+            <TemplateCard
+              key={template.source}
+              template={template}
+              pageTitle={config.title}
+            />
           ))}
         </div>
         {hasMore && (

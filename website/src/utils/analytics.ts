@@ -15,6 +15,21 @@ export function getAnalyticsData(group: string, id?: string): string {
   return JSON.stringify({ id, cN: group });
 }
 
+export function getAnalyticsActionId(action: string, value: string): string {
+  return `${action} - ${value}`;
+}
+
+export function getCopyButtonAnalyticsData(
+  action: string,
+  page: string,
+  copiedValue: string,
+): string {
+  return getAnalyticsData(
+    `Copy Button (${action}) - ${page}`,
+    copiedValue,
+  );
+}
+
 export function getAnalyticsId(id: string): string {
   return JSON.stringify({ id });
 }

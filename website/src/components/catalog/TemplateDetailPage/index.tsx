@@ -40,6 +40,7 @@ import type {
 import { useRuntimeRepositoryStars } from "../../../catalog/useRuntimeRepositoryMetrics";
 import {
   getAnalyticsData,
+  getCopyButtonAnalyticsData,
   getTemplateAnalyticsId,
 } from "../../../utils/analytics";
 import { getGalleryReturnLocation } from "../../../utils/galleryNavigation";
@@ -326,9 +327,10 @@ function GetStartedCard({
           idleLabel={`Copy init command for ${template.title}`}
           copiedLabel={`Copied init command for ${template.title}`}
           className={styles.copyCommand}
-          analyticsData={getAnalyticsData(
-            "Copy Button (azd init)",
-            template.title,
+          analyticsData={getCopyButtonAnalyticsData(
+            "azd init",
+            "Template Detail Page",
+            template.initCommand,
           )}
         >
           <Copy16Regular aria-hidden="true" />

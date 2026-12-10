@@ -67,6 +67,16 @@ test.describe("Extension gallery functionality", () => {
     await expect(
       page.getByRole("button", { name: /^Capabilities\s*\d+$/ }),
     ).toBeVisible();
+    const copyAnalytics = JSON.parse(
+      (await page
+        .getByRole("button", { name: /^Copy install command for / })
+        .first()
+        .getAttribute("data-m")) ?? "{}",
+    );
+    expect(copyAnalytics.cN).toBe(
+      "Copy Button (azd ext install) - Extension Gallery",
+    );
+    expect(copyAnalytics.id).toContain("azd ext");
 
     const grid = page.getByTestId("showcase-list");
     await expect(grid).toBeVisible();

@@ -10,7 +10,9 @@ import Layout from "@theme/Layout";
 import styles from "./styles.module.css";
 import { useClipboard } from "@site/src/utils/useClipboard";
 import {
+  getAnalyticsActionId,
   captureAnalyticsAction,
+  getCopyButtonAnalyticsData,
   getAnalyticsData,
 } from "@site/src/utils/analytics";
 
@@ -108,6 +110,7 @@ const HERO_INSTALL_LABELS = {
 
 const MAKE_AZD_COMPATIBLE_URL =
   "https://learn.microsoft.com/azure/developer/azure-developer-cli/make-azd-compatible";
+const GETTING_STARTED_ANALYTICS_GROUP = "Getting Started";
 
 // Detect the visitor's OS so the hero install command defaults to the right
 // platform. On mobile devices we always default to Windows since the install
@@ -140,10 +143,16 @@ function HeroSection({ browseUrl }) {
   }, []);
   const handleOsChange = useCallback((event) => {
     const selectedOs = event.target.value;
-    const selectedLabel = HERO_INSTALL_LABELS[selectedOs] || selectedOs;
+    const selectedLabel =
+      event.target.selectedOptions[0]?.text ||
+      HERO_INSTALL_LABELS[selectedOs] ||
+      selectedOs;
     installPlatformAnalyticsRef.current?.setAttribute(
       "data-m",
-      getAnalyticsData("Install Platform", selectedLabel)
+      getAnalyticsData(
+        GETTING_STARTED_ANALYTICS_GROUP,
+        getAnalyticsActionId("Install Platform", selectedLabel)
+      )
     );
     captureAnalyticsAction(installPlatformAnalyticsRef.current);
     setOs(selectedOs);
@@ -187,7 +196,10 @@ function HeroSection({ browseUrl }) {
                 type="button"
                 hidden
                 data-testid="install-platform-analytics"
-                data-m={getAnalyticsData("Install Platform", osLabel)}
+                data-m={getAnalyticsData(
+                  GETTING_STARTED_ANALYTICS_GROUP,
+                  getAnalyticsActionId("Install Platform", osLabel)
+                )}
               >
                 Install platform selection
               </button>
@@ -197,8 +209,9 @@ function HeroSection({ browseUrl }) {
               text={cmd}
               className={styles.heroInstallCopy}
               ariaLabel={`Copy install command for ${osLabel}`}
-              analyticsData={getAnalyticsData(
-                "Copy Button (azd install)",
+              analyticsData={getCopyButtonAnalyticsData(
+                "azd install",
+                GETTING_STARTED_ANALYTICS_GROUP,
                 cmd
               )}
             />
@@ -208,14 +221,20 @@ function HeroSection({ browseUrl }) {
             <a
               href="#deploy-steps"
               className={styles.btnPrimary}
-              data-m={getAnalyticsData("Getting Started", "Get Started")}
+              data-m={getAnalyticsData(
+                GETTING_STARTED_ANALYTICS_GROUP,
+                "Get Started"
+              )}
             >
               Get Started
             </a>
             <a
               href={browseUrl}
               className={styles.btnSecondary}
-              data-m={getAnalyticsData("Getting Started", "Browse Templates")}
+              data-m={getAnalyticsData(
+                GETTING_STARTED_ANALYTICS_GROUP,
+                "Browse Templates"
+              )}
             >
               Browse templates
             </a>
@@ -226,7 +245,10 @@ function HeroSection({ browseUrl }) {
             target="_blank"
             rel="noopener noreferrer"
             className={styles.heroDocsLink}
-            data-m={getAnalyticsData("Getting Started", "Read Full Docs")}
+            data-m={getAnalyticsData(
+              GETTING_STARTED_ANALYTICS_GROUP,
+              "Read Full Docs"
+            )}
           >
             Read the full docs &rarr;
           </a>
@@ -385,7 +407,7 @@ const STEPS = [
     description:
       "Browse 300+ templates. This one creates a remote MCP server with TypeScript and Azure Functions.",
     command: "azd init -t remote-mcp-functions-typescript",
-    analyticsGroup: "Copy Button (azd init)",
+    analyticsAction: "azd init",
   },
   {
     number: "2",
@@ -393,7 +415,7 @@ const STEPS = [
     description:
       "Provisions infrastructure, builds your code, and deploys — all in one command.",
     command: "azd up",
-    analyticsGroup: "Copy Button (azd up)",
+    analyticsAction: "azd up",
   },
 ];
 
@@ -419,8 +441,9 @@ function DeploySteps() {
                 <CopyButton
                   text={step.command}
                   className={styles.cmdCopy}
-                  analyticsData={getAnalyticsData(
-                    step.analyticsGroup,
+                  analyticsData={getCopyButtonAnalyticsData(
+                    step.analyticsAction,
+                    GETTING_STARTED_ANALYTICS_GROUP,
                     step.command
                   )}
                 />
@@ -479,7 +502,10 @@ function FeaturedTemplates({ browseUrl }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.templateTitleLink}
-                  data-m={getAnalyticsData("Open Template", tmpl.title)}
+                  data-m={getAnalyticsData(
+                    GETTING_STARTED_ANALYTICS_GROUP,
+                    getAnalyticsActionId("Open Template", tmpl.title)
+                  )}
                 >
                   {tmpl.title}
                 </a>
@@ -490,8 +516,9 @@ function FeaturedTemplates({ browseUrl }) {
                 <CopyButton
                   text={tmpl.command}
                   className={styles.cmdCopy}
-                  analyticsData={getAnalyticsData(
-                    "Copy Button (azd init)",
+                  analyticsData={getCopyButtonAnalyticsData(
+                    "azd init",
+                    GETTING_STARTED_ANALYTICS_GROUP,
                     tmpl.command
                   )}
                 />
@@ -515,7 +542,7 @@ function FeaturedTemplates({ browseUrl }) {
             href={browseUrl}
             className={styles.btnPrimary}
             data-m={getAnalyticsData(
-              "Getting Started",
+              GETTING_STARTED_ANALYTICS_GROUP,
               "Browse All Templates"
             )}
           >
@@ -541,7 +568,7 @@ const FAQS = [
           href={MAKE_AZD_COMPATIBLE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          data-m={getAnalyticsData("FAQ Link", "Make azd compatible")}
+          data-m={getAnalyticsData("FAQ", MAKE_AZD_COMPATIBLE_URL)}
         >
           make any project azd-compatible
         </a>
@@ -560,7 +587,7 @@ const FAQS = [
           href="https://azure.microsoft.com/free/"
           target="_blank"
           rel="noopener noreferrer"
-          data-m={getAnalyticsData("FAQ Link", "Azure Free Tier")}
+          data-m={getAnalyticsData("FAQ", "https://azure.microsoft.com/free/")}
         >
           Azure free tier
         </a>
@@ -589,7 +616,7 @@ const FAQS = [
           href={MAKE_AZD_COMPATIBLE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          data-m={getAnalyticsData("FAQ Link", "Make azd compatible")}
+          data-m={getAnalyticsData("FAQ", MAKE_AZD_COMPATIBLE_URL)}
         >
           making your project azd-compatible
         </a>{" "}

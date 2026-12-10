@@ -13,7 +13,10 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import { Card, Link as FluentUILink } from "@fluentui/react-components";
 import { Copy16Regular, Globe16Regular } from "@fluentui/react-icons";
 import CopyAction from "../../catalog/CopyAction";
-import { getAnalyticsData } from "../../../utils/analytics";
+import {
+  getAnalyticsData,
+  getCopyButtonAnalyticsData,
+} from "../../../utils/analytics";
 
 function ShowcaseExtensionCard({ extension }: { extension: Extension }): React.JSX.Element {
   const communityLogo = useBaseUrl("/img/Community.svg");
@@ -156,9 +159,10 @@ function ShowcaseExtensionCard({ extension }: { extension: Extension }): React.J
           idleLabel={`Copy install command for ${extension.displayName}`}
           copiedLabel={`Copied install command for ${extension.displayName}`}
           className={styleCSS.copyCommand}
-          analyticsData={getAnalyticsData(
-            "Copy Button (azd ext install)",
-            extension.displayName,
+          analyticsData={getCopyButtonAnalyticsData(
+            "azd ext install",
+            "Extension Gallery",
+            clipboardCommand,
           )}
         >
           <Copy16Regular aria-hidden="true" />

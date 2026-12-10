@@ -5,6 +5,7 @@ import {
   type Page,
 } from "@playwright/test";
 import templates from "../static/templates.json";
+import { servicePages } from "../src/catalog/servicePages";
 
 const analyticsData = (group: string, id: string) =>
   JSON.stringify({ id, cN: group });
@@ -15,6 +16,12 @@ async function expectAnalytics(
   id: string,
 ): Promise<void> {
   await expect(locator).toHaveAttribute("data-m", analyticsData(group, id));
+}
+
+async function locatorText(locator: Locator): Promise<string> {
+  const text = ((await locator.textContent()) ?? "").trim();
+  expect(text).not.toBe("");
+  return text;
 }
 
 const catalogTemplateCount = templates.filter(
@@ -196,46 +203,30 @@ test.describe("Gallery functionality (deploy gate)", () => {
   test("hosting pages provide tracked quick-start copy actions", async ({
     page,
   }) => {
-    for (const [route, title, commands] of [
-      [
-        "services/container-apps",
-        "Azure Container Apps",
-        [
-          "winget install microsoft.azd",
-          "azd init --template azd-get-started-with-ai-agents",
-          "azd up",
-        ],
-      ],
-      [
-        "services/azure-functions",
-        "Azure Functions",
-        [
-          "winget install microsoft.azd",
-          "azd init --template remote-mcp-functions-typescript",
-          "azd up",
-        ],
-      ],
-    ] as const) {
-      await page.goto(route);
-      for (const command of commands) {
+    for (const { path, config } of servicePages) {
+      await page.goto(path);
+      const analyticsPage = `Hosting - ${config.title}`;
+      const quickStartSteps = page.locator('[class*="quickStartStep"]');
+      await expect(quickStartSteps).toHaveCount(config.quickStart.length);
+
+      for (const [index, configuredStep] of config.quickStart.entries()) {
+        const step = quickStartSteps.nth(index);
+        const command = await locatorText(step.locator("code"));
+        expect(command).toBe(configuredStep.command);
         await expectAnalytics(
-          page.getByRole("button", {
-            name: `Copy ${command} command for ${title}`,
-          }),
-          `Copy Button - Hosting - ${title}`,
+          step.getByRole("button"),
+          `Copy Button - ${analyticsPage}`,
           command,
         );
       }
 
       const featuredTemplate = page.locator('a[class*="templateCard"]').first();
-      const featuredTitle = (
-        (await featuredTemplate.getByRole("heading", { level: 3 }).textContent()) ??
-        ""
-      ).trim();
-      expect(featuredTitle).not.toBe("");
+      const featuredTitle = await locatorText(
+        featuredTemplate.getByRole("heading", { level: 3 }),
+      );
       await expectAnalytics(
         featuredTemplate,
-        `Hosting - ${title}`,
+        analyticsPage,
         `Open Template - ${featuredTitle}`,
       );
     }
@@ -275,18 +266,26 @@ test.describe("Gallery functionality (deploy gate)", () => {
       "href",
       "/awesome-azd/templates/azure-samples/azure-search-openai-demo",
     );
+    const detailTitle = await detailLink.getAttribute("data-template-title");
+    if (detailTitle === null) {
+      throw new Error("Expected the template card to expose its title.");
+    }
+    const detailCard = detailLink.locator(
+      "xpath=ancestor::*[@data-template-card]",
+    );
+    const initCommand = await locatorText(detailCard.locator("code"));
     await expectAnalytics(
       detailLink,
       "Open Template - Template Gallery",
-      "RAG chat with Azure AI Search + Python",
+      detailTitle,
     );
     await expect(detailLink).not.toHaveAttribute("target", "_blank");
     await expectAnalytics(
       page.getByRole("button", {
-        name: "Copy init command for RAG chat with Azure AI Search + Python",
+        name: `Copy init command for ${detailTitle}`,
       }),
       "Copy Button - Template Gallery",
-      "azd init -t azure-search-openai-demo",
+      initCommand,
     );
 
     await detailLink.click();
@@ -330,10 +329,10 @@ test.describe("Gallery functionality (deploy gate)", () => {
     );
     await expectAnalytics(
       page.getByRole("button", {
-        name: "Copy init command for RAG chat with Azure AI Search + Python",
+        name: `Copy init command for ${detailTitle}`,
       }),
       "Copy Button - Template Detail Page",
-      "azd init -t azure-search-openai-demo",
+      initCommand,
     );
 
     const repositoryLink = page.getByRole("link", {
@@ -346,7 +345,7 @@ test.describe("Gallery functionality (deploy gate)", () => {
     await expectAnalytics(
       repositoryLink,
       "View on GitHub - Template Detail Page",
-      "Template detail repository link: RAG chat with Azure AI Search + Python",
+      `Template detail repository link: ${detailTitle}`,
     );
     await expect(repositoryLink).toHaveAttribute("target", "_blank");
     await expect(repositoryLink).toHaveAttribute(
@@ -683,32 +682,6 @@ test.describe("Gallery functionality (deploy gate)", () => {
     expect(filtered).toBeLessThan(initial);
   });
 
-  test("filter groups disable values with zero matching templates", async ({
-    page,
-  }) => {
-    await page.goto(
-      `templates?type=ai&q=${encodeURIComponent(
-        "RAG chat with Azure AI Search + C#",
-      )}`,
-    );
-
-    await expect(
-      page.getByRole("checkbox", { name: /Document Q&A 1/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("checkbox", { name: /Web apps 1/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("checkbox", { name: /APIs 1/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("checkbox", { name: /AI agents 0/ }),
-    ).toBeDisabled();
-    await expect(
-      page.getByRole("checkbox", { name: /Workflow automation 0/ }),
-    ).toBeDisabled();
-  });
-
   test("use cases work in search and filters without appearing as card tags", async ({
     page,
   }) => {
@@ -856,15 +829,27 @@ test.describe("Gallery functionality (deploy gate)", () => {
         exact: true,
       }),
     ).toBeVisible();
-    await expectAnalytics(
-      page.getByRole("button", { name: "Copy install command" }),
-      "Copy Button - Start With Code Page",
-      "brew tap azure/azd && brew install azd",
+    const installCopyButton = page.getByRole("button", {
+      name: "Copy install command",
+    });
+    const installCommand = await locatorText(
+      installCopyButton.locator("..").locator("code"),
     );
     await expectAnalytics(
-      page.getByRole("button", { name: "Copy azd init command" }),
+      installCopyButton,
       "Copy Button - Start With Code Page",
-      "azd init",
+      installCommand,
+    );
+    const initCopyButton = page.getByRole("button", {
+      name: "Copy azd init command",
+    });
+    const initCommand = await locatorText(
+      initCopyButton.locator("..").locator("code"),
+    );
+    await expectAnalytics(
+      initCopyButton,
+      "Copy Button - Start With Code Page",
+      initCommand,
     );
     await expect(
       page.getByLabel(

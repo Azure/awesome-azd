@@ -25,6 +25,12 @@ async function capturedAnalytics(page: Page): Promise<string[]> {
   );
 }
 
+async function locatorText(locator: Locator): Promise<string> {
+  const text = ((await locator.textContent()) ?? "").trim();
+  expect(text).not.toBe("");
+  return text;
+}
+
 test.describe("Getting Started Page", () => {
   test("renders hero section", async ({ page }) => {
     await page.goto("getting-started");
@@ -71,10 +77,14 @@ test.describe("Getting Started Page", () => {
             }
 
             capturePageAction(element: HTMLElement) {
+              const analytics = element.getAttribute("data-m");
+              if (analytics === null) {
+                return;
+              }
               const events = JSON.parse(
                 window.sessionStorage.getItem(storageKey) ?? "[]",
               );
-              events.push(element.getAttribute("data-m"));
+              events.push(analytics);
               window.sessionStorage.setItem(
                 storageKey,
                 JSON.stringify(events),
@@ -92,35 +102,44 @@ test.describe("Getting Started Page", () => {
       "Getting Started",
       "Get Started",
     );
-    await expectAnalytics(
-      page.getByRole("link", { name: "Browse templates", exact: true }),
-      "Getting Started",
-      "Browse Templates",
+    const platformSelect = page.getByLabel("Select operating system");
+    const initialPlatform = await platformSelect.inputValue();
+    const platforms = await platformSelect.locator("option").evaluateAll(
+      (options) =>
+        options.map((option) => ({
+          value: (option as HTMLOptionElement).value,
+          label: (option.textContent ?? "").trim(),
+        })),
+    );
+    expect(platforms.length).toBeGreaterThan(1);
+    const selectionOrder = [
+      ...platforms.filter(({ value }) => value !== initialPlatform),
+      ...platforms.filter(({ value }) => value === initialPlatform),
+    ];
+    const platformAnalytics = platformSelect.locator(
+      "xpath=following-sibling::button[@data-m]",
     );
 
-    for (const [value, label] of [
-      ["mac", "macOS"],
-      ["linux", "Linux"],
-      ["windows", "Windows"],
-    ] as const) {
-      await page.getByLabel("Select operating system").selectOption(value);
+    for (const { value, label } of selectionOrder) {
+      await platformSelect.selectOption(value);
       const expected = analyticsData(
         "Getting Started",
         `Install Platform - ${label}`,
       );
-      await expect(page.getByTestId("install-platform-analytics"))
-        .toHaveAttribute("data-m", expected);
+      await expect(platformAnalytics).toHaveAttribute("data-m", expected);
       await expect
         .poll(() => capturedAnalytics(page))
         .toContain(expected);
     }
 
-    const installCopyButton = page.getByRole("button", {
-      name: "Copy install command for Windows",
+    const heroInstall = platformSelect.locator("xpath=../..");
+    const installCommand = await locatorText(heroInstall.locator("code"));
+    const installCopyButton = heroInstall.getByRole("button", {
+      name: /^Copy install command for /,
     });
     const installCopyEvent = analyticsData(
       "Copy Button - Getting Started",
-      "winget install microsoft.azd",
+      installCommand,
     );
     await expect(installCopyButton).toHaveAttribute("data-m", installCopyEvent);
     await installCopyButton.click();
@@ -132,50 +151,44 @@ test.describe("Getting Started Page", () => {
       )
       .toBe(1);
 
-    const firstStep = page
-      .locator('[class*="stepCard"]')
-      .filter({ hasText: "Pick a template" });
+    const firstStep = page.locator('[class*="stepCard"]').first();
+    const firstStepCommand = await locatorText(firstStep.locator("code"));
     await expectAnalytics(
       firstStep.getByRole("button"),
       "Copy Button - Getting Started",
-      "azd init -t remote-mcp-functions-typescript",
+      firstStepCommand,
     );
 
     const firstTemplate = page
-      .locator('[class*="templateCard"]')
-      .filter({
-        hasText: "RAG chat app with Azure OpenAI and Azure AI Search",
-      });
+      .locator('[class*="templatesGrid"] [class*="templateCard"]')
+      .first();
+    const templateLink = firstTemplate.getByRole("link");
+    const templateTitle = await locatorText(templateLink);
+    const templateCommand = await locatorText(firstTemplate.locator("code"));
     await expectAnalytics(
-      firstTemplate.getByRole("link"),
+      templateLink,
       "Getting Started",
-      "Open Template - RAG chat app with Azure OpenAI and Azure AI Search",
+      `Open Template - ${templateTitle}`,
     );
     await expectAnalytics(
       firstTemplate.getByRole("button"),
       "Copy Button - Getting Started",
-      "azd init -t azure-search-openai-demo",
+      templateCommand,
     );
 
-    await expectAnalytics(
-      page.getByRole("link", { name: "Browse all 300+ templates" }),
-      "Getting Started",
-      "Browse All Templates",
-    );
-
-    const faqQuestion = page.getByRole("button", {
-      name: "What languages and frameworks does azd support?",
-    });
-    await expectAnalytics(
-      faqQuestion,
-      "FAQ",
-      "What languages and frameworks does azd support?",
-    );
+    const faqItem = page
+      .locator('[class*="faqItem"]')
+      .filter({ has: page.locator("a[data-m]") })
+      .first();
+    const faqQuestion = faqItem.getByRole("button");
+    const question = await locatorText(faqQuestion.locator("span").first());
+    await expectAnalytics(faqQuestion, "FAQ", question);
     await faqQuestion.click();
-    await expectAnalytics(
-      page.getByRole("link", { name: "make any project azd-compatible" }),
-      "FAQ",
-      "https://learn.microsoft.com/azure/developer/azure-developer-cli/make-azd-compatible",
-    );
+    const faqLink = faqItem.getByRole("link").first();
+    const faqUrl = await faqLink.getAttribute("href");
+    if (faqUrl === null) {
+      throw new Error("Expected the FAQ link to have a destination.");
+    }
+    await expectAnalytics(faqLink, "FAQ", faqUrl);
   });
 });

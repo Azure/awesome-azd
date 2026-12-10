@@ -67,27 +67,6 @@ test.describe("Extension gallery functionality", () => {
     await expect(
       page.getByRole("button", { name: /^Capabilities\s*\d+$/ }),
     ).toBeVisible();
-    const copyAnalytics = JSON.parse(
-      (await page
-        .getByRole("button", { name: /^Copy install command for / })
-        .first()
-        .getAttribute("data-m")) ?? "{}",
-    );
-    expect(copyAnalytics.cN).toBe(
-      "Copy Button - Extension Gallery",
-    );
-    expect(copyAnalytics.id).toContain("azd ext");
-    const firstExtension = page.locator("[data-extension-card]").first();
-    const extensionLink = firstExtension.locator("h2 a");
-    const extensionTitle = ((await extensionLink.textContent()) ?? "").trim();
-    expect(extensionTitle).not.toBe("");
-    await expect(extensionLink).toHaveAttribute(
-      "data-m",
-      JSON.stringify({
-        id: extensionTitle,
-        cN: "Open Extension - Extension Gallery",
-      }),
-    );
 
     const grid = page.getByTestId("showcase-list");
     await expect(grid).toBeVisible();
@@ -243,13 +222,34 @@ test.describe("Extension gallery functionality", () => {
     await page.goto("extensions");
 
     const grid = page.getByTestId("showcase-list");
-    const titleLink = grid
-      .locator(".fui-Card")
-      .first()
-      .getByRole("link")
-      .first();
+    const firstExtension = grid.locator("[data-extension-card]").first();
+    const titleLink = firstExtension.locator("h2 a");
+    const extensionTitle = ((await titleLink.textContent()) ?? "").trim();
+    expect(extensionTitle).not.toBe("");
     await expect(titleLink).toHaveAttribute("href", /^https:\/\//);
     await expect(titleLink).toHaveAttribute("target", "_blank");
+    await expect(titleLink).toHaveAttribute(
+      "data-m",
+      JSON.stringify({
+        id: extensionTitle,
+        cN: "Open Extension - Extension Gallery",
+      }),
+    );
+    const command = (
+      (await firstExtension.locator("code").textContent()) ?? ""
+    ).trim();
+    expect(command).not.toBe("");
+    await expect(
+      firstExtension.getByRole("button", {
+        name: /^Copy install command for /,
+      }),
+    ).toHaveAttribute(
+      "data-m",
+      JSON.stringify({
+        id: command,
+        cN: "Copy Button - Extension Gallery",
+      }),
+    );
     await expect(
       grid.locator('a[href*="/awesome-azd/extensions/"]'),
     ).toHaveCount(0);

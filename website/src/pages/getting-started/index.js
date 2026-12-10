@@ -195,7 +195,6 @@ function HeroSection({ browseUrl }) {
                 ref={installPlatformAnalyticsRef}
                 type="button"
                 hidden
-                data-testid="install-platform-analytics"
                 data-m={getAnalyticsData(
                   GETTING_STARTED_ANALYTICS_GROUP,
                   getAnalyticsActionId("Install Platform", osLabel)

@@ -277,8 +277,8 @@ test.describe("Gallery functionality (deploy gate)", () => {
     );
     await expectAnalytics(
       detailLink,
-      "Template Gallery",
-      "Open Template - RAG chat with Azure AI Search + Python",
+      "Open Template - Template Gallery",
+      "RAG chat with Azure AI Search + Python",
     );
     await expect(detailLink).not.toHaveAttribute("target", "_blank");
     await expectAnalytics(
@@ -982,7 +982,9 @@ test.describe("Gallery functionality (deploy gate)", () => {
     await searchInput.press("Enter");
     await expect.poll(() => resultCount(page)).not.toBe(initial);
 
-    await searchInput.fill("");
+    const clearSearch = page.getByRole("button", { name: "Clear search" });
+    await expect(clearSearch).not.toHaveAttribute("data-m");
+    await clearSearch.click();
     await expect.poll(() => resultCount(page)).toBe(initial);
   });
 

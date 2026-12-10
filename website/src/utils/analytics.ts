@@ -34,10 +34,6 @@ export function getCopyButtonAnalyticsData(
   return getPageAnalyticsData("Copy Button", page, copiedValue);
 }
 
-export function getAnalyticsId(id: string): string {
-  return JSON.stringify({ id });
-}
-
 export function setAnalyticsClient(client: AnalyticsClient | undefined): void {
   analyticsClient = client;
 }

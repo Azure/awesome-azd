@@ -14,7 +14,6 @@ import {
 } from "@fluentui/react-icons";
 import type { CatalogListingTemplate } from "../../../catalog/catalogTypes";
 import {
-  getAnalyticsActionId,
   getAnalyticsData,
   getCopyButtonAnalyticsData,
 } from "../../../utils/analytics";
@@ -70,8 +69,8 @@ export default function TemplateCard({
         aria-labelledby={headingId}
         data-template-title={template.title}
         data-m={getAnalyticsData(
-          "Template Gallery",
-          getAnalyticsActionId("Open Template", template.title),
+          "Open Template - Template Gallery",
+          template.title,
         )}
         onClick={(event) => {
           if (

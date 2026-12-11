@@ -7,8 +7,15 @@ import React from "react";
 import Link from "@docusaurus/Link";
 import Layout from "@theme/Layout";
 import useBaseUrl from "@docusaurus/useBaseUrl";
+import { Copy16Regular } from "@fluentui/react-icons";
 import type { CatalogTemplate } from "@site/src/catalog/catalogTypes";
 import type { ServicePageConfig } from "@site/src/catalog/servicePages";
+import {
+  getAnalyticsActionId,
+  getAnalyticsData,
+  getCopyButtonAnalyticsData,
+} from "@site/src/utils/analytics";
+import CopyAction from "@site/src/components/catalog/CopyAction";
 import styles from "./styles.module.css";
 
 type ServiceTemplate = Pick<
@@ -29,7 +36,13 @@ type ServicePageData = {
   templateCount: number;
 };
 
-function TemplateCard({ template }: { template: ServiceTemplate }) {
+function TemplateCard({
+  template,
+  pageTitle,
+}: {
+  template: ServiceTemplate;
+  pageTitle: string;
+}) {
   const preview = useBaseUrl(
     template.preview ||
       template.screenshot ||
@@ -41,6 +54,10 @@ function TemplateCard({ template }: { template: ServiceTemplate }) {
     <Link
       to={detailUrl}
       className={styles.templateCard}
+      data-m={getAnalyticsData(
+        pageTitle,
+        getAnalyticsActionId("Open Template", template.title),
+      )}
     >
       <img src={preview} alt={template.title} className={styles.templateImage} />
       <div className={styles.templateContent}>
@@ -63,6 +80,7 @@ function ServicePageContent({ servicePage }: { servicePage: ServicePageData }) {
   const icon = useBaseUrl(config.icon);
   const baseUrl = useBaseUrl("/templates");
   const hasMore = templateCount > templates.length;
+  const analyticsPage = `Hosting - ${config.title}`;
 
   return (
     <main className={styles.page}>
@@ -87,7 +105,21 @@ function ServicePageContent({ servicePage }: { servicePage: ServicePageData }) {
             <div key={step.command} className={styles.quickStartStep}>
               <span className={styles.stepNumber}>{index + 1}</span>
               <p className={styles.stepDescription}>{step.description}</p>
-              <code className={styles.stepCommand}>{step.command}</code>
+              <div className={styles.stepCommandBar}>
+                <code className={styles.stepCommand}>{step.command}</code>
+                <CopyAction
+                  value={step.command}
+                  idleLabel={`Copy ${step.command} command for ${config.title}`}
+                  copiedLabel={`Copied ${step.command} command for ${config.title}`}
+                  className={styles.copyCommand}
+                  analyticsData={getCopyButtonAnalyticsData(
+                    analyticsPage,
+                    step.command,
+                  )}
+                >
+                  <Copy16Regular aria-hidden="true" />
+                </CopyAction>
+              </div>
             </div>
           ))}
         </div>
@@ -97,7 +129,11 @@ function ServicePageContent({ servicePage }: { servicePage: ServicePageData }) {
         <h2 className={styles.sectionTitle}>Featured templates</h2>
         <div className={styles.templateGrid}>
           {templates.map((template) => (
-            <TemplateCard key={template.source} template={template} />
+            <TemplateCard
+              key={template.source}
+              template={template}
+              pageTitle={analyticsPage}
+            />
           ))}
         </div>
         {hasMore && (

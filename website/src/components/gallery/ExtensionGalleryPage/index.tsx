@@ -28,7 +28,7 @@ import ExtensionResults from "../ExtensionResults";
 import ExtensionResultsToolbar from "../ExtensionResultsToolbar";
 import { useLocation } from "@docusaurus/router";
 import { EXTENSION_SORT_OPTIONS } from "@site/src/utils/gallerySorting";
-import { getAnalyticsData } from "@site/src/utils/analytics";
+import { getPageAnalyticsData } from "@site/src/utils/analytics";
 
 const initialTagCounts = countExtensionTags(unsortedExtensions);
 
@@ -89,8 +89,9 @@ export default function ExtensionGalleryPage(): React.JSX.Element {
             size="small"
             aria-controls="extension-filters"
             aria-expanded={mobileFiltersOpen}
-            data-m={getAnalyticsData(
+            data-m={getPageAnalyticsData(
               "Filters",
+              "Extension Gallery",
               "Extensions mobile filters toggle",
             )}
             onClick={() => {

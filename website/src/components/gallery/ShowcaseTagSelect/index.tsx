@@ -10,6 +10,7 @@ import { toggleListItem } from "@site/src/utils/jsUtils";
 import { captureGalleryNavigationState } from "@site/src/utils/galleryNavigation";
 import { readSearchTags, replaceSearchTags } from "@site/src/utils/galleryQuery";
 import { type TagType } from "@site/src/data/tags";
+import { getPageAnalyticsData } from "@site/src/utils/analytics";
 import { Checkbox } from "@fluentui/react-components";
 import controlStyles from "../../GalleryControls/styles.module.css";
 import styles from "./styles.module.css";
@@ -44,11 +45,6 @@ export default function ShowcaseTagSelect({
   };
 
   const tagId = id.replace("showcase_checkbox_id_", "");
-  const contentForAdobeAnalytics = JSON.stringify({
-    id: tagId,
-    cN: "Tags",
-  });
-
   return (
     <Checkbox
       id={id}
@@ -57,7 +53,11 @@ export default function ShowcaseTagSelect({
       } ${
         disabled ? controlStyles.filterOptionDisabled : ""
       }`}
-      data-m={contentForAdobeAnalytics}
+      data-m={getPageAnalyticsData(
+        "Tags",
+        "Extension Gallery",
+        tagId,
+      )}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           toggleTag();

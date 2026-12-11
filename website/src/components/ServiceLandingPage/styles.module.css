@@ -106,13 +106,47 @@
   margin-bottom: 12px;
 }
 
-.stepCommand {
-  display: block;
+.stepCommandBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   background: var(--ifm-color-emphasis-100);
   padding: 10px 14px;
   border-radius: 6px;
+}
+
+.stepCommand {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   font-size: 0.85rem;
   word-break: break-all;
+}
+
+.copyCommand {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 5px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-color-primary);
+}
+
+.copyCommand:hover {
+  border-color: var(--ifm-color-primary);
+  background: var(--ifm-color-emphasis-200);
+}
+
+.copyCommand:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
 }
 
 /* Template Grid */
@@ -245,6 +279,6 @@
   background: var(--ifm-color-primary-dark);
 }
 
-[data-theme="dark"] .stepCommand {
+[data-theme="dark"] .stepCommandBar {
   background: var(--ifm-color-emphasis-200);
 }

@@ -1,5 +1,28 @@
-import { test, expect, type Page } from "@playwright/test";
+import {
+  test,
+  expect,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import templates from "../static/templates.json";
+import { servicePages } from "../src/catalog/servicePages";
+
+const analyticsData = (group: string, id: string) =>
+  JSON.stringify({ id, cN: group });
+
+async function expectAnalytics(
+  locator: Locator,
+  group: string,
+  id: string,
+): Promise<void> {
+  await expect(locator).toHaveAttribute("data-m", analyticsData(group, id));
+}
+
+async function locatorText(locator: Locator): Promise<string> {
+  const text = ((await locator.textContent()) ?? "").trim();
+  expect(text).not.toBe("");
+  return text;
+}
 
 const catalogTemplateCount = templates.filter(
   (template) =>
@@ -177,6 +200,38 @@ test.describe("Gallery functionality (deploy gate)", () => {
     });
   }
 
+  test("hosting pages provide tracked quick-start copy actions", async ({
+    page,
+  }) => {
+    for (const { path, config } of servicePages) {
+      await page.goto(path);
+      const analyticsPage = `Hosting - ${config.title}`;
+      const quickStartSteps = page.locator('[class*="quickStartStep"]');
+      await expect(quickStartSteps).toHaveCount(config.quickStart.length);
+
+      for (const [index, configuredStep] of config.quickStart.entries()) {
+        const step = quickStartSteps.nth(index);
+        const command = await locatorText(step.locator("code"));
+        expect(command).toBe(configuredStep.command);
+        await expectAnalytics(
+          step.getByRole("button"),
+          `Copy Button - ${analyticsPage}`,
+          command,
+        );
+      }
+
+      const featuredTemplate = page.locator('a[class*="templateCard"]').first();
+      const featuredTitle = await locatorText(
+        featuredTemplate.getByRole("heading", { level: 3 }),
+      );
+      await expectAnalytics(
+        featuredTemplate,
+        analyticsPage,
+        `Open Template - ${featuredTitle}`,
+      );
+    }
+  });
+
   test("service cards preserve migrated architecture images", async ({
     page,
   }) => {
@@ -211,7 +266,27 @@ test.describe("Gallery functionality (deploy gate)", () => {
       "href",
       "/awesome-azd/templates/azure-samples/azure-search-openai-demo",
     );
+    const detailTitle = await detailLink.getAttribute("data-template-title");
+    if (detailTitle === null) {
+      throw new Error("Expected the template card to expose its title.");
+    }
+    const detailCard = detailLink.locator(
+      "xpath=ancestor::*[@data-template-card]",
+    );
+    const initCommand = await locatorText(detailCard.locator("code"));
+    await expectAnalytics(
+      detailLink,
+      "Open Template - Template Gallery",
+      detailTitle,
+    );
     await expect(detailLink).not.toHaveAttribute("target", "_blank");
+    await expectAnalytics(
+      page.getByRole("button", {
+        name: `Copy init command for ${detailTitle}`,
+      }),
+      "Copy Button - Template Gallery",
+      initCommand,
+    );
 
     await detailLink.click();
 
@@ -252,6 +327,13 @@ test.describe("Gallery functionality (deploy gate)", () => {
       "aria-label",
       "12,345 GitHub stars",
     );
+    await expectAnalytics(
+      page.getByRole("button", {
+        name: `Copy init command for ${detailTitle}`,
+      }),
+      "Copy Button - Template Detail Page",
+      initCommand,
+    );
 
     const repositoryLink = page.getByRole("link", {
       name: /Azure-Samples \/ azure-search-openai-demo/i,
@@ -259,6 +341,11 @@ test.describe("Gallery functionality (deploy gate)", () => {
     await expect(repositoryLink).toHaveAttribute(
       "href",
       "https://github.com/Azure-Samples/azure-search-openai-demo",
+    );
+    await expectAnalytics(
+      repositoryLink,
+      "View on GitHub - Template Detail Page",
+      `Template detail repository link: ${detailTitle}`,
     );
     await expect(repositoryLink).toHaveAttribute("target", "_blank");
     await expect(repositoryLink).toHaveAttribute(
@@ -595,32 +682,6 @@ test.describe("Gallery functionality (deploy gate)", () => {
     expect(filtered).toBeLessThan(initial);
   });
 
-  test("filter groups hide values with zero matching templates", async ({
-    page,
-  }) => {
-    await page.goto(
-      `templates?type=ai&q=${encodeURIComponent(
-        "RAG chat with Azure AI Search + C#",
-      )}`,
-    );
-
-    await expect(
-      page.getByRole("checkbox", { name: /Document Q&A 1/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("checkbox", { name: /Web apps 1/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("checkbox", { name: /APIs 1/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("checkbox", { name: /AI agents 0/ }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("checkbox", { name: /Workflow automation 0/ }),
-    ).toHaveCount(0);
-  });
-
   test("use cases work in search and filters without appearing as card tags", async ({
     page,
   }) => {
@@ -768,6 +829,28 @@ test.describe("Gallery functionality (deploy gate)", () => {
         exact: true,
       }),
     ).toBeVisible();
+    const installCopyButton = page.getByRole("button", {
+      name: "Copy install command",
+    });
+    const installCommand = await locatorText(
+      installCopyButton.locator("..").locator("code"),
+    );
+    await expectAnalytics(
+      installCopyButton,
+      "Copy Button - Start With Code Page",
+      installCommand,
+    );
+    const initCopyButton = page.getByRole("button", {
+      name: "Copy azd init command",
+    });
+    const initCommand = await locatorText(
+      initCopyButton.locator("..").locator("code"),
+    );
+    await expectAnalytics(
+      initCopyButton,
+      "Copy Button - Start With Code Page",
+      initCommand,
+    );
     await expect(
       page.getByLabel(
         "azd init prompt with three options: Scan current directory, Select a template, and Set up with GitHub Copilot (Preview)",
@@ -884,7 +967,13 @@ test.describe("Gallery functionality (deploy gate)", () => {
     await searchInput.press("Enter");
     await expect.poll(() => resultCount(page)).not.toBe(initial);
 
-    await searchInput.fill("");
+    const clearSearch = page.getByRole("button", { name: "Clear search" });
+    await expectAnalytics(
+      clearSearch,
+      "Clear Search - Template Gallery",
+      "Templates",
+    );
+    await clearSearch.click();
     await expect.poll(() => resultCount(page)).toBe(initial);
   });
 

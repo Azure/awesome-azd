@@ -19,7 +19,7 @@ import {
   type ExtensionTagCounts,
 } from "../../../utils/galleryTags";
 import { clearSearchFilters } from "../../../utils/galleryQuery";
-import { getAnalyticsData } from "../../../utils/analytics";
+import { getPageAnalyticsData } from "../../../utils/analytics";
 import controlStyles from "../../GalleryControls/styles.module.css";
 import ShowcaseTagSelect from "../ShowcaseTagSelect";
 import ExtensionFilterSection from "./ExtensionFilterSection";
@@ -85,7 +85,11 @@ export default function ExtensionFilters({
             appearance="transparent"
             size="small"
             className={controlStyles.clearAll}
-            data-m={getAnalyticsData("Clear All", "Extensions")}
+            data-m={getPageAnalyticsData(
+              "Clear All",
+              "Extension Gallery",
+              "Extensions",
+            )}
             onClick={clearAll}
           >
             Clear all

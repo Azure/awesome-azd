@@ -4,7 +4,10 @@
  */
 
 import { Button } from "@fluentui/react-components";
-import { getAnalyticsData } from "@site/src/utils/analytics";
+import {
+  getAnalyticsData,
+  getPageAnalyticsData,
+} from "@site/src/utils/analytics";
 import styles from "./styles.module.css";
 
 export default function ShowcaseEmptyResult({
@@ -22,10 +25,15 @@ export default function ShowcaseEmptyResult({
       <p>Try different keywords or filters.</p>
       <Button
         appearance="secondary"
-        data-m={getAnalyticsData(
-          "Clear All",
-          itemLabel === "templates" ? "Templates" : "Extensions",
-        )}
+        data-m={
+          itemLabel === "extensions"
+            ? getPageAnalyticsData(
+                "Clear All",
+                "Extension Gallery",
+                "Extensions",
+              )
+            : getAnalyticsData("Clear All", "Templates")
+        }
         onClick={onClear}
       >
         Clear search and filters

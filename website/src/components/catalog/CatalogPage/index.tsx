@@ -42,7 +42,6 @@ import {
 import {
   captureAnalyticsAction,
   getAnalyticsData,
-  getAnalyticsId,
 } from "../../../utils/analytics";
 import {
   captureGalleryNavigationState,
@@ -227,7 +226,10 @@ export default function CatalogPage({
       className={`${props.className ?? ""} ${styles.searchDismissButton}`}
       aria-label="Clear search"
       tabIndex={props.tabIndex}
-      data-m={getAnalyticsId("Templates")}
+      data-m={getAnalyticsData(
+        "Clear Search - Template Gallery",
+        "Templates",
+      )}
       onClick={clearSearch}
     >
       <DismissRegular aria-hidden="true" />

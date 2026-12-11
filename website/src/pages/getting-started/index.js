@@ -9,6 +9,12 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import Layout from "@theme/Layout";
 import styles from "./styles.module.css";
 import { useClipboard } from "@site/src/utils/useClipboard";
+import {
+  getAnalyticsActionId,
+  captureAnalyticsAction,
+  getCopyButtonAnalyticsData,
+  getAnalyticsData,
+} from "@site/src/utils/analytics";
 
 /* ─────────── Shared icons ─────────── */
 const CopyIcon = () => (
@@ -45,7 +51,7 @@ const CheckIcon = () => (
 );
 
 /* ─────────── Copy button ─────────── */
-function CopyButton({ text, className, ariaLabel }) {
+function CopyButton({ text, className, ariaLabel, analyticsData }) {
   const { status: copyStatus, copy, reset } = useClipboard();
   const copied = copyStatus === "copied";
   // Preserve each click's reset deadline until the button unmounts.
@@ -82,6 +88,7 @@ function CopyButton({ text, className, ariaLabel }) {
       onClick={onClick}
       aria-label={ariaLabel || `Copy ${text} to clipboard`}
       title="Copy to clipboard"
+      data-m={analyticsData}
     >
       {copied ? <CheckIcon /> : <CopyIcon />}
     </button>
@@ -97,6 +104,7 @@ const HERO_INSTALL_CMDS = {
 
 const MAKE_AZD_COMPATIBLE_URL =
   "https://learn.microsoft.com/azure/developer/azure-developer-cli/make-azd-compatible";
+const GETTING_STARTED_ANALYTICS_GROUP = "Getting Started";
 
 // Detect the visitor's OS so the hero install command defaults to the right
 // platform. On mobile devices we always default to Windows since the install
@@ -123,8 +131,21 @@ function detectInstallOs() {
 
 function HeroSection({ browseUrl }) {
   const [os, setOs] = useState("windows");
+  const installPlatformAnalyticsRef = useRef(null);
   useEffect(() => {
     setOs(detectInstallOs());
+  }, []);
+  const handleOsChange = useCallback((event) => {
+    const selectedOs = event.target.value;
+    installPlatformAnalyticsRef.current?.setAttribute(
+      "data-m",
+      getAnalyticsData(
+        GETTING_STARTED_ANALYTICS_GROUP,
+        getAnalyticsActionId("Install Platform", selectedOs)
+      )
+    );
+    captureAnalyticsAction(installPlatformAnalyticsRef.current);
+    setOs(selectedOs);
   }, []);
   const cmd = HERO_INSTALL_CMDS[os];
   return (
@@ -152,27 +173,56 @@ function HeroSection({ browseUrl }) {
             <div className={styles.heroInstallDropdown}>
               <select
                 value={os}
-                onChange={(e) => setOs(e.target.value)}
+                onChange={handleOsChange}
                 aria-label="Select operating system"
               >
                 <option value="windows">Windows</option>
                 <option value="mac">macOS</option>
                 <option value="linux">Linux</option>
               </select>
+              <button
+                ref={installPlatformAnalyticsRef}
+                type="button"
+                hidden
+                data-m={getAnalyticsData(
+                  GETTING_STARTED_ANALYTICS_GROUP,
+                  getAnalyticsActionId("Install Platform", os)
+                )}
+              >
+                Install platform selection
+              </button>
             </div>
             <code className={styles.heroInstallCmd}>{cmd}</code>
             <CopyButton
               text={cmd}
               className={styles.heroInstallCopy}
               ariaLabel={`Copy install command for ${os}`}
+              analyticsData={getCopyButtonAnalyticsData(
+                GETTING_STARTED_ANALYTICS_GROUP,
+                cmd
+              )}
             />
           </div>
 
           <div className={styles.heroActions}>
-            <a href="#deploy-steps" className={styles.btnPrimary}>
+            <a
+              href="#deploy-steps"
+              className={styles.btnPrimary}
+              data-m={getAnalyticsData(
+                GETTING_STARTED_ANALYTICS_GROUP,
+                "Get Started"
+              )}
+            >
               Get Started
             </a>
-            <a href={browseUrl} className={styles.btnSecondary}>
+            <a
+              href={browseUrl}
+              className={styles.btnSecondary}
+              data-m={getAnalyticsData(
+                GETTING_STARTED_ANALYTICS_GROUP,
+                "Browse Templates"
+              )}
+            >
               Browse templates
             </a>
           </div>
@@ -182,6 +232,10 @@ function HeroSection({ browseUrl }) {
             target="_blank"
             rel="noopener noreferrer"
             className={styles.heroDocsLink}
+            data-m={getAnalyticsData(
+              GETTING_STARTED_ANALYTICS_GROUP,
+              "Read Full Docs"
+            )}
           >
             Read the full docs &rarr;
           </a>
@@ -369,7 +423,14 @@ function DeploySteps() {
               <p className={styles.stepDescription}>{step.description}</p>
               <div className={styles.stepCmd}>
                 <code>{step.command}</code>
-                <CopyButton text={step.command} className={styles.cmdCopy} />
+                <CopyButton
+                  text={step.command}
+                  className={styles.cmdCopy}
+                  analyticsData={getCopyButtonAnalyticsData(
+                    GETTING_STARTED_ANALYTICS_GROUP,
+                    step.command
+                  )}
+                />
               </div>
             </div>
           ))}
@@ -425,6 +486,10 @@ function FeaturedTemplates({ browseUrl }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.templateTitleLink}
+                  data-m={getAnalyticsData(
+                    GETTING_STARTED_ANALYTICS_GROUP,
+                    getAnalyticsActionId("Open Template", tmpl.title)
+                  )}
                 >
                   {tmpl.title}
                 </a>
@@ -432,7 +497,14 @@ function FeaturedTemplates({ browseUrl }) {
               <p className={styles.templateDesc}>{tmpl.description}</p>
               <div className={styles.stepCmd}>
                 <code>{tmpl.command}</code>
-                <CopyButton text={tmpl.command} className={styles.cmdCopy} />
+                <CopyButton
+                  text={tmpl.command}
+                  className={styles.cmdCopy}
+                  analyticsData={getCopyButtonAnalyticsData(
+                    GETTING_STARTED_ANALYTICS_GROUP,
+                    tmpl.command
+                  )}
+                />
               </div>
               <div className={styles.templateTags}>
                 {tmpl.tags.map((tag) => (
@@ -449,7 +521,14 @@ function FeaturedTemplates({ browseUrl }) {
             Explore more templates, learn advanced azd features, or contribute
             your own template to the gallery.
           </p>
-          <a href={browseUrl} className={styles.btnPrimary}>
+          <a
+            href={browseUrl}
+            className={styles.btnPrimary}
+            data-m={getAnalyticsData(
+              GETTING_STARTED_ANALYTICS_GROUP,
+              "Browse All Templates"
+            )}
+          >
             Browse all 300+ templates
           </a>
         </div>
@@ -472,6 +551,7 @@ const FAQS = [
           href={MAKE_AZD_COMPATIBLE_URL}
           target="_blank"
           rel="noopener noreferrer"
+          data-m={getAnalyticsData("FAQ", MAKE_AZD_COMPATIBLE_URL)}
         >
           make any project azd-compatible
         </a>
@@ -490,6 +570,7 @@ const FAQS = [
           href="https://azure.microsoft.com/free/"
           target="_blank"
           rel="noopener noreferrer"
+          data-m={getAnalyticsData("FAQ", "https://azure.microsoft.com/free/")}
         >
           Azure free tier
         </a>
@@ -518,6 +599,7 @@ const FAQS = [
           href={MAKE_AZD_COMPATIBLE_URL}
           target="_blank"
           rel="noopener noreferrer"
+          data-m={getAnalyticsData("FAQ", MAKE_AZD_COMPATIBLE_URL)}
         >
           making your project azd-compatible
         </a>{" "}
@@ -545,6 +627,7 @@ function FaqItem({ q, a }) {
         className={styles.faqQuestion}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        data-m={getAnalyticsData("FAQ", q)}
       >
         <span>{q}</span>
         <span className={styles.faqArrow} aria-hidden="true">

@@ -11,7 +11,10 @@ import useIsBrowser from "@docusaurus/useIsBrowser";
 import Layout from "@theme/Layout";
 import { Select } from "@fluentui/react-components";
 import { Copy16Regular } from "@fluentui/react-icons";
-import { getAnalyticsData } from "../../../utils/analytics";
+import {
+  getAnalyticsData,
+  getCopyButtonAnalyticsData,
+} from "../../../utils/analytics";
 import SiteFluentProvider from "../../SiteFluentProvider";
 import CopyAction from "../CopyAction";
 import styles from "./styles.module.css";
@@ -47,9 +50,9 @@ function Command({ command }: { command: string }): React.JSX.Element {
         idleLabel={`Copy ${command} command`}
         copiedLabel={`${command} copied`}
         className={styles.copyCommand}
-        analyticsData={getAnalyticsData(
-          `Copy Button (${command})`,
-          `Start with code: ${command}`,
+        analyticsData={getCopyButtonAnalyticsData(
+          "Start With Code Page",
+          command,
         )}
       >
         <Copy16Regular aria-hidden="true" />
@@ -96,9 +99,9 @@ function InstallCommand(): React.JSX.Element {
         idleLabel="Copy install command"
         copiedLabel="Install command copied"
         className={styles.copyCommand}
-        analyticsData={getAnalyticsData(
-          "Copy Button (azd install)",
-          `Start with code: ${selectedOption.label}`,
+        analyticsData={getCopyButtonAnalyticsData(
+          "Start With Code Page",
+          selectedOption.command,
         )}
       >
         <Copy16Regular aria-hidden="true" />

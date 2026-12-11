@@ -108,7 +108,6 @@ test.describe("Getting Started Page", () => {
       (options) =>
         options.map((option) => ({
           value: (option as HTMLOptionElement).value,
-          label: (option.textContent ?? "").trim(),
         })),
     );
     expect(platforms.length).toBeGreaterThan(1);
@@ -120,11 +119,11 @@ test.describe("Getting Started Page", () => {
       "xpath=following-sibling::button[@data-m]",
     );
 
-    for (const { value, label } of selectionOrder) {
+    for (const { value } of selectionOrder) {
       await platformSelect.selectOption(value);
       const expected = analyticsData(
         "Getting Started",
-        `Install Platform - ${label}`,
+        `Install Platform - ${value}`,
       );
       await expect(platformAnalytics).toHaveAttribute("data-m", expected);
       await expect

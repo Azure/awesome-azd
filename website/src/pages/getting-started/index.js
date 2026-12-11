@@ -102,12 +102,6 @@ const HERO_INSTALL_CMDS = {
   linux: "curl -fsSL https://aka.ms/install-azd.sh | bash",
 };
 
-const HERO_INSTALL_LABELS = {
-  windows: "Windows",
-  mac: "macOS",
-  linux: "Linux",
-};
-
 const MAKE_AZD_COMPATIBLE_URL =
   "https://learn.microsoft.com/azure/developer/azure-developer-cli/make-azd-compatible";
 const GETTING_STARTED_ANALYTICS_GROUP = "Getting Started";
@@ -143,22 +137,17 @@ function HeroSection({ browseUrl }) {
   }, []);
   const handleOsChange = useCallback((event) => {
     const selectedOs = event.target.value;
-    const selectedLabel =
-      event.target.selectedOptions[0]?.text ||
-      HERO_INSTALL_LABELS[selectedOs] ||
-      selectedOs;
     installPlatformAnalyticsRef.current?.setAttribute(
       "data-m",
       getAnalyticsData(
         GETTING_STARTED_ANALYTICS_GROUP,
-        getAnalyticsActionId("Install Platform", selectedLabel)
+        getAnalyticsActionId("Install Platform", selectedOs)
       )
     );
     captureAnalyticsAction(installPlatformAnalyticsRef.current);
     setOs(selectedOs);
   }, []);
   const cmd = HERO_INSTALL_CMDS[os];
-  const osLabel = HERO_INSTALL_LABELS[os];
   return (
     <header className={styles.hero}>
       <div className={styles.heroBgGlow} aria-hidden="true" />
@@ -197,7 +186,7 @@ function HeroSection({ browseUrl }) {
                 hidden
                 data-m={getAnalyticsData(
                   GETTING_STARTED_ANALYTICS_GROUP,
-                  getAnalyticsActionId("Install Platform", osLabel)
+                  getAnalyticsActionId("Install Platform", os)
                 )}
               >
                 Install platform selection
@@ -207,7 +196,7 @@ function HeroSection({ browseUrl }) {
             <CopyButton
               text={cmd}
               className={styles.heroInstallCopy}
-              ariaLabel={`Copy install command for ${osLabel}`}
+              ariaLabel={`Copy install command for ${os}`}
               analyticsData={getCopyButtonAnalyticsData(
                 GETTING_STARTED_ANALYTICS_GROUP,
                 cmd

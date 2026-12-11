@@ -55,6 +55,9 @@ test.describe("Getting Started Page", () => {
   test("adds custom analytics metadata to front-page actions", async ({
     page,
   }) => {
+    await page.route("https://js.monitor.azure.com/**", (route) =>
+      route.fulfill({ contentType: "application/javascript", body: "" }),
+    );
     await page.addInitScript((storageKey) => {
       Object.assign(window, {
         oneDS: {

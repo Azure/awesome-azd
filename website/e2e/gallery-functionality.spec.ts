@@ -968,7 +968,11 @@ test.describe("Gallery functionality (deploy gate)", () => {
     await expect.poll(() => resultCount(page)).not.toBe(initial);
 
     const clearSearch = page.getByRole("button", { name: "Clear search" });
-    await expect(clearSearch).not.toHaveAttribute("data-m");
+    await expectAnalytics(
+      clearSearch,
+      "Clear Search - Template Gallery",
+      "Templates",
+    );
     await clearSearch.click();
     await expect.poll(() => resultCount(page)).toBe(initial);
   });

@@ -332,5 +332,22 @@
       "aifoundry",
       "new"
     ]
+  },
+  {
+    "id": "azure.logicappsstandard",
+    "displayName": "Azure Logic Apps Standard",
+    "description": "Extension for packaging Logic Apps Standard projects, including support for custom code projects",
+    "author": "Azure Dev",
+    "authorUrl": "https://github.com/Azure",
+    "source": "https://github.com/Azure/azure-dev/tree/main/cli/azd/extensions/azure.logicappsstandard",
+    "registryUrl": "https://raw.githubusercontent.com/Azure/azure-dev/main/cli/azd/extensions/registry.json",
+    "capabilities": [
+      "framework-service-provider",
+      "metadata"
+    ],
+    "tags": [
+      "msft",
+      "new"
+    ]
   }
 ]

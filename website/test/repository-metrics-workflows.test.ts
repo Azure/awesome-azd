@@ -17,15 +17,10 @@ function readWorkflow(fileName: string): any {
 
 describe("repository metrics workflows", () => {
   test("generates the release snapshot without repository write access", () => {
-    const workflow = readWorkflow("release.yml");
-    expect(workflow.permissions).toEqual({
-      "id-token": "write",
-      contents: "read",
-      pages: "write",
-      deployments: "write",
-    });
+    const { build } = readWorkflow("release.yml").jobs;
+    expect(build.permissions).toEqual({ contents: "read" });
 
-    const prepareSnapshot = workflow.jobs.deploy.steps.find(
+    const prepareSnapshot = build.steps.find(
       (step: any) =>
         step.name ===
         "Prepare release repository metrics snapshot",
@@ -39,28 +34,43 @@ describe("repository metrics workflows", () => {
     );
   });
 
-  test("tests, refreshes, and builds the site before deployment", () => {
-    const workflow = readWorkflow("release.yml");
-    expect(workflow.jobs["test-website"].uses).toBe(
+  test("tests, refreshes, and builds the site before uploading the Pages artifact", () => {
+    const { build, "test-website": tests } = readWorkflow("release.yml").jobs;
+    expect(tests.uses).toBe(
       "./.github/workflows/website-test.yml",
     );
 
-    const deploy = workflow.jobs.deploy;
-    expect(deploy.needs).toEqual(["guard", "test-website"]);
-    const prepareSnapshotIndex = deploy.steps.findIndex(
+    expect(build.needs).toEqual(["guard", "test-website"]);
+    const prepareSnapshotIndex = build.steps.findIndex(
       (step: any) =>
         step.name ===
         "Prepare release repository metrics snapshot",
     );
-    const buildIndex = deploy.steps.findIndex(
+    const buildIndex = build.steps.findIndex(
       (step: any) => step.name === "Build website",
     );
-    const deployIndex = deploy.steps.findIndex(
-      (step: any) => step.id === "deployment",
+    const uploadIndex = build.steps.findIndex(
+      (step: any) => step.uses?.startsWith("actions/upload-pages-artifact@"),
     );
 
     expect(prepareSnapshotIndex).toBeGreaterThan(-1);
     expect(prepareSnapshotIndex).toBeLessThan(buildIndex);
-    expect(buildIndex).toBeLessThan(deployIndex);
+    expect(buildIndex).toBeLessThan(uploadIndex);
+  });
+
+  test("deploys the uploaded artifact in a separate job only after a successful build", () => {
+    const { deploy } = readWorkflow("release.yml").jobs;
+    expect(deploy.needs).toBe("build");
+    expect(deploy.if).toBe("${{ !cancelled() && needs.build.result == 'success' }}");
+    expect(deploy.permissions).toEqual({
+      "id-token": "write",
+      contents: "read",
+      pages: "write",
+      deployments: "write",
+    });
+    expect(deploy.environment.name).toBe("github-pages");
+    expect(deploy.steps).toMatchObject([
+      { id: "deployment", uses: expect.stringMatching(/^actions\/deploy-pages@/) },
+    ]);
   });
 });

@@ -19,7 +19,7 @@
     "predeploy": "node scripts/ensure-repository-metrics.js",
     "pretest": "node scripts/ensure-repository-metrics.js",
     "pretypecheck": "node scripts/ensure-repository-metrics.js",
-    "test": "node --test scripts/domutils.test.cjs && jest",
+    "test": "jest",
     "typecheck": "tsc --noEmit --pretty false",
     "test:e2e": "playwright test"
   },

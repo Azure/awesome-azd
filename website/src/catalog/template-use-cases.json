@@ -1008,5 +1008,8 @@
     "Build a web app",
     "Build an API",
     "Build an AI agent"
+  ],
+  "https://github.com/reijr/azd-aks-kaito-finops-starter": [
+    "Start with infrastructure"
   ]
 }

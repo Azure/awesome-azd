@@ -1,7 +1,4 @@
 {
-  "https://github.com/passadis/aca-sandboxes-demo": [
-    "Build a web app"
-  ],
   "https://github.com/azure-samples/azd-starter-bicep": [
     "Start with infrastructure"
   ],
@@ -1011,5 +1008,8 @@
     "Build a web app",
     "Build an API",
     "Build an AI agent"
+  ],
+  "https://github.com/passadis/aca-sandboxes-demo": [
+    "Build a web app"
   ]
 }

@@ -1,18 +1,5 @@
 [
   {
-    "title": "Demo Concierge on Azure Container Apps Sandboxes",
-    "description": "An AI agent builds customized hotel booking demo websites in Azure Container Apps Sandboxes, with human approval in Microsoft Teams.",
-    "authorUrl": "https://github.com/passadis",
-    "author": "Konstantinos Passadis",
-    "source": "https://github.com/passadis/aca-sandboxes-demo",
-    "tags": ["community", "ai", "sharepoint"],
-    "languages": ["python", "javascript"],
-    "frameworks": ["fastapi"],
-    "azureServices": ["aca", "aifoundry", "managedidentity"],
-    "IaC": ["bicep"],
-    "id": "fe2022d8-dee2-426b-82ed-794da2d22152"
-  },
-  {
     "title": "Starter - Bicep",
     "description": "A starter template with Bicep as infrastructure provider",
     "authorUrl": "https://github.com/Azure/azure-dev",
@@ -6638,5 +6625,18 @@
     "IaC": ["bicep"],
     "id": "28f1e7a4-d9c6-4b13-8a20-6f5c2d9e7b41",
     "models": ["gpt4o", "text-embedding-3-large"]
+  },
+  {
+    "title": "Demo Concierge on Azure Container Apps Sandboxes",
+    "description": "An AI agent builds customized hotel booking demo websites in Azure Container Apps Sandboxes, with human approval in Microsoft Teams.",
+    "authorUrl": "https://github.com/passadis",
+    "author": "Konstantinos Passadis",
+    "source": "https://github.com/passadis/aca-sandboxes-demo",
+    "tags": ["community", "ai", "sharepoint"],
+    "languages": ["python", "javascript"],
+    "frameworks": ["fastapi"],
+    "azureServices": ["aca", "aifoundry", "managedidentity"],
+    "IaC": ["bicep"],
+    "id": "fe2022d8-dee2-426b-82ed-794da2d22152"
   }
 ]

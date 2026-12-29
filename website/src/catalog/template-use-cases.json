@@ -1,4 +1,7 @@
 {
+  "https://github.com/passadis/aca-sandboxes-demo": [
+    "Build a web app"
+  ],
   "https://github.com/azure-samples/azd-starter-bicep": [
     "Start with infrastructure"
   ],

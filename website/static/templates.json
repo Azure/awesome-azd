@@ -6627,6 +6627,25 @@
     "models": ["gpt4o", "text-embedding-3-large"]
   },
   {
+    "title": "AKS + KAITO + NVIDIA GPU FinOps Starter",
+    "description": "An Azure Developer CLI (azd) Bicep starter template that provisions Azure Kubernetes Service (AKS) with the KAITO AI Toolchain Operator add-on, Azure Monitor Managed Service for Prometheus with a curated NVIDIA DCGM scrape keep-list, Azure Managed Grafana via Managed Identity RBAC, and GPU SRE/FinOps alert rules.",
+    "architectureDiagram": "./templates/images/azd-aks-kaito-finops-starter-arch.png",
+    "authorUrl": "https://github.com/ReiJr",
+    "author": "Reinaldo Inacio",
+    "source": "https://github.com/ReiJr/azd-aks-kaito-finops-starter",
+    "tags": ["community", "ai", "prometheus"],
+    "languages": ["powershell"],
+    "frameworks": ["kubernetes"],
+    "azureServices": [
+      "aks",
+      "monitor",
+      "grafana",
+      "managedidentity"
+    ],
+    "IaC": ["bicep"],
+    "id": "e4a9c317-6b2d-4f8a-9c51-3d7e8a1b4f29"
+  },
+  {
     "title": "Demo Concierge on Azure Container Apps Sandboxes",
     "description": "An AI agent builds customized hotel booking demo websites in Azure Container Apps Sandboxes, with human approval in Microsoft Teams.",
     "authorUrl": "https://github.com/passadis",

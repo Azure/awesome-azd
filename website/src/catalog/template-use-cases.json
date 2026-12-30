@@ -1011,5 +1011,8 @@
   ],
   "https://github.com/reijr/azd-aks-kaito-finops-starter": [
     "Start with infrastructure"
+  ],
+  "https://github.com/passadis/aca-sandboxes-demo": [
+    "Build a web app"
   ]
 }
